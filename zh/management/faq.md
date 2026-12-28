@@ -37,9 +37,9 @@ description: "快速排查常见 HTTP 状态码、代理与 WebRTC 报错、gemi
 
 ## 常见疑问
 
-### 为什么 `gemini-decision-1` 不会路由到我的 Vertex AI 渠道？
+### 为什么 `gemini-decision-1` 不会路由到我的 Gemini 平台（原 Vertex AI）渠道？
 
-Google 仅在 AI Studio 提供 `gemini-decision-1`（Vertex AI 仅提供 `gemini-decision-2`）。GemMux 会自动将 `gemini-decision-1` 锁定在 AI Studio 渠道上，避免无谓的 Vertex 404 报错。
+Google 仅在 AI Studio 提供 `gemini-decision-1`（Google Cloud Gemini 平台 / 原 Vertex AI 仅提供 `gemini-decision-2`）。GemMux 会自动将 `gemini-decision-1` 锁定在 AI Studio 渠道上，避免无谓的云端 404 报错。
 
 ### 为什么我的请求没有命中 Gemini 4 的 95% 前缀缓存？
 
@@ -53,4 +53,4 @@ Google 仅在 AI Studio 提供 `gemini-decision-1`（Vertex AI 仅提供 `gemini
 
 ### GemMux 支持非官方 OAuth 或个人订阅反代吗？
 
-不支持。GemMux 仅支持官方 Google AI Studio API Key 与官方 Google Cloud Vertex AI 凭据（`service_account`、`adc`、`express`）。
+不支持。GemMux 仅支持官方 Google AI Studio（Gemini Developer API）密钥与官方 Google Cloud Gemini 平台（原 Vertex AI）凭据（`service_account`、`adc`、`express`）。

@@ -37,9 +37,9 @@ Check the response message to distinguish between two causes:
 
 ## Frequently Asked Questions
 
-### Why did `gemini-decision-1` skip my Vertex AI channel?
+### Why did `gemini-decision-1` skip my Gemini platform (Vertex AI) channel?
 
-Google only offers `gemini-decision-1` on Google AI Studio (Vertex AI only serves `gemini-decision-2`). GemMux automatically keeps `gemini-decision-1` on AI Studio channels so you never get spurious Vertex `404` errors.
+Google only offers `gemini-decision-1` on Google AI Studio (Google Cloud Gemini platform / formerly Vertex AI only serves `gemini-decision-2`). GemMux automatically keeps `gemini-decision-1` on AI Studio channels so you never get spurious cloud `404` errors.
 
 ### Why didn't my prompt hit Gemini 4's 95% prefix cache?
 
@@ -53,4 +53,4 @@ No. GemMux updates `config.yaml` structurally while preserving your comments and
 
 ### Does GemMux support non-official OAuth or consumer subscription scraping?
 
-No. GemMux only supports official Google AI Studio API keys and official Google Cloud Vertex AI credentials (`service_account`, `adc`, and `express`).
+No. GemMux only supports official Google AI Studio (Gemini Developer API) keys and official Google Cloud Gemini platform (formerly Vertex AI) credentials (`service_account`, `adc`, and `express`).

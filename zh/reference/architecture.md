@@ -44,4 +44,4 @@ flowchart TB
 1. **服务端严格零 CGO**：`CGO_ENABLED=0 go build ./cmd/gemmux` 必须始终通过。根 `go.mod` 严禁引入任何 CGO 依赖（数据库、Redis、WASM 全采用纯 Go 的 `modernc.org/sqlite`、`pgx/v5`、`go-redis/v9`、`wazero`）；Wails 桌面绑定严格隔离在 `desktop/go.mod` 中。
 2. **`gemmux-sdk` 零依赖边界**：`github.com/gemmux/gemmux-sdk` 仅依赖 Go 标准库，永不反向导入 `internal/*` 或任何第三方库。
 3. **配置 AST 保护与防自触发重载（`internal/config`）**：`${ENV_VAR}` 与 `file://` 密钥仅在内存副本展开；`Update()` 通过 `gopkg.in/yaml.v3` `yaml.Node` AST 原地合并，保留注释与密钥占位符，并通过 SHA-256 内容哈希去抖彻底屏蔽 `fsnotify` 自写循环。
-4. **上游边界纪律**：Vertex AI 渠道仅允许访问官方 `googleapis.com` / `.rep.googleapis.com` 区域主机（绝不支持自定义 `base_url`），推理、OAuth2 换票、GCS 与 WebSocket 统一经由渠道 `proxy_url` 转发；AI Studio 渠道同时支持自定义 `base_url` 与 `proxy_url`。
+4. **上游边界纪律**：Google Cloud Gemini 平台（原 Vertex AI，YAML 键保留 `vertex:`）渠道仅允许访问官方 `googleapis.com` / `.rep.googleapis.com` 区域主机（绝不支持自定义 `base_url`），推理、OAuth2 换票、GCS 与 WebSocket 统一经由渠道 `proxy_url` 转发；AI Studio（Gemini Developer API）渠道同时支持自定义 `base_url` 与 `proxy_url`。

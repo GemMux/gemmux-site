@@ -1,13 +1,13 @@
 ---
 layout: home
 title: "GemMux"
-titleTemplate: ":title — 面向 Google AI Studio 与 Vertex AI 的零 CGO 多协议网关"
-description: "专为 Google AI Studio 与 Google Cloud Vertex AI 打造的轻量级、零 CGO、多协议、防天价账单 API 网关。"
+titleTemplate: ":title — 面向 Google AI Studio 与 Gemini 平台（原 Vertex AI）的零 CGO 多协议网关"
+description: "专为 Google AI Studio（Gemini Developer API）与 Google Cloud Gemini 平台（原 Vertex AI）打造的轻量级、零 CGO、多协议、防天价账单 API 网关。"
 
 hero:
   name: "GemMux"
-  text: "面向 Google AI Studio 与 Vertex AI 的多协议防天价账单网关"
-  tagline: "单一零 CGO 可执行文件，同时管理 Google AI Studio 与 Vertex AI。一键接入官方 gemini-api CLI、GenAI SDK、Claude Code 与 OpenAI 客户端，支持免费额度优先调度、硬预算熔断与 95% 前缀缓存无损透传。"
+  text: "面向 Google AI Studio 与 Gemini 平台的多协议防天价账单网关"
+  tagline: "单一零 CGO 可执行文件，同时管理 Google AI Studio（Gemini Developer API）与 Google Cloud Gemini 平台（原 Vertex AI）。一键接入官方 gemini-api CLI、GenAI SDK、Claude Code 与 OpenAI 客户端，支持免费额度优先调度、硬预算熔断与 95% 前缀缓存无损透传。"
   image:
     light: /logo-light.svg
     dark: /logo-dark.svg
@@ -28,8 +28,8 @@ features:
     details: 直接将官方 gemini-api CLI 或 Python / TypeScript / Go GenAI SDK 指向 GemMux 根域名并填写 API Key，无需额外路径前缀，完整保留 Gemini 4 的 95% 隐式前缀缓存。
     link: /zh/clients/gemini-api-cli
     linkText: 接入 gemini-api CLI
-  - title: 免费额度优先与 Vertex AI 自动兜底
-    details: 优先消耗 AI Studio 免费 Key，触发 429 限流时自动切换至付费 Key 或 Vertex AI；支持独立代理、多区域 GCS 存储桶，以及 AI Studio 渠道专属 Day-0 新模型直通。
+  - title: 免费额度优先与 Gemini 平台（原 Vertex AI）自动兜底
+    details: 优先消耗 AI Studio 免费 Key，触发 429 限流时自动切换至付费 Key 或 Google Cloud Gemini 平台（原 Vertex AI）；支持独立代理、多区域 GCS 存储桶，以及 AI Studio 渠道专属 Day-0 新模型直通。
     link: /zh/config/upstreams
     linkText: 配置上游渠道
   - title: 防天价账单硬预算熔断与告警

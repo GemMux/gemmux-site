@@ -34,8 +34,8 @@ go get github.com/gemmux/gemmux-sdk@v1.0.1
 
 ## 构建与发布矩阵
 
-`.github/workflows/release.yml`、`.goreleaser.yaml` 与 `Dockerfile` 在推送版本 Tag（`v*`）时自动构建可复现的 `CGO_ENABLED=0` 产制品：
-- **零 CGO 预编译二进制（GitHub Releases）**：覆盖 `linux/amd64`、`linux/arm64`、`darwin/amd64`、`darwin/arm64`、`windows/amd64`、`windows/arm64`，附带 `checksums.txt`。
+`.github/workflows/release.yml`、根目录 `VERSION` 与 `Dockerfile` 在合入升级 `VERSION` 的 PR 到 `main`（或显式推送 `v*.*.*` Tag / `workflow_dispatch`）时自动构建并原子发布 `CGO_ENABLED=0` 产制品：
+- **零 CGO 预编译二进制（GitHub Releases）**：覆盖 `linux/amd64`、`linux/arm64`、`darwin/amd64`、`darwin/arm64`、`windows/amd64`、`windows/arm64`，自动从 `CHANGELOG.md` 提取发版说明并附带统一 `checksums.txt`。
 - **多架构 Docker 镜像（Docker Hub）**：推送 `linux/amd64` + `linux/arm64` 合并清单至 Docker Hub（默认 `elleryhe/gemmux:latest`，通过 `DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN` 及可选 `vars.DOCKERHUB_REPO` 配置）。
-- **Wails 桌面安装包**：在隔离式 `desktop/go.mod` 中构建 `darwin/universal`、`windows/amd64` 与 `linux/amd64` 安装包。
+- **Wails 桌面安装包**：在隔离式 `desktop/go.mod` 中构建 `darwin/universal`、`windows/amd64` 与 `linux/amd64`（`webkit2_41`）安装包，并随主 Release 一并发布。
 - **4-SDK 端到端契约回归测试（`test/contract`）**：CI 全程以 `go test -race ./...` 验证原生 GenAI Fast-Path、后台 Interactions 粘性、OpenAI Chat/Audio、Anthropic 流式响应、显式模型白名单与 `/metrics`。

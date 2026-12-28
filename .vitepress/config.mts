@@ -155,7 +155,7 @@ export default withMermaid(
   defineConfig({
     title: "GemMux",
     description:
-      "Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio and Google Cloud Vertex AI.",
+      "Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio (Gemini Developer API) and Google Cloud Gemini platform (formerly Vertex AI).",
     cleanUrls: true,
     lastUpdated: true,
     srcExclude: ["README.md", "CHANGELOG.md"],
@@ -211,7 +211,7 @@ export default withMermaid(
         {
           property: "og:image:alt",
           content:
-            "GemMux — Zero-CGO Multi-Protocol Gateway for Google AI Studio & Vertex AI",
+            "GemMux — Zero-CGO Multi-Protocol Gateway for Google AI Studio & Google Cloud Gemini platform (formerly Vertex AI)",
         },
       ],
       ["meta", { property: "og:type", content: "website" }],
@@ -358,7 +358,7 @@ export default withMermaid(
         label: "English",
         lang: "en-US",
         description:
-          "Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio and Google Cloud Vertex AI.",
+          "Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio (Gemini Developer API) and Google Cloud Gemini platform (formerly Vertex AI).",
         themeConfig: {
           nav: [
             { text: "Overview", link: "/guide/introduction" },
@@ -401,7 +401,7 @@ export default withMermaid(
         lang: "zh-CN",
         link: "/zh/",
         description:
-          "专为 Google AI Studio 与 Google Cloud Vertex AI 打造的轻量级、零 CGO、多协议、防天价账单 API 网关。",
+          "专为 Google AI Studio（Gemini Developer API）与 Google Cloud Gemini 平台（原 Vertex AI）打造的轻量级、零 CGO、多协议、防天价账单 API 网关。",
         themeConfig: {
           nav: [
             { text: "项目简介", link: "/zh/guide/introduction" },
@@ -512,7 +512,7 @@ function generateLlmsArtifacts(siteConfig: SiteConfig): void {
   const llmsIndexLines: string[] = [
     "# GemMux",
     "",
-    "> Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio and Google Cloud Vertex AI. Features Zero-Parse Fast-Path prefix cache preservation, Smart Dual-Mode OpenAI & Anthropic translation, 55-day stateful affinity with thoughtSignature isolation, fixed-tier deposit budget protection, verbatim Whisper/TTS, Store-and-Forward Files with GCS GC, dual-generation Live WebSockets, and a zero-CGO wazero WASM plugin sandbox.",
+    "> Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio (Gemini Developer API) and Google Cloud Gemini platform (formerly Vertex AI). Features Zero-Parse Fast-Path prefix cache preservation, Smart Dual-Mode OpenAI & Anthropic translation, 55-day stateful affinity with thoughtSignature isolation, fixed-tier deposit budget protection, verbatim Whisper/TTS, Store-and-Forward Files with GCS GC, dual-generation Live WebSockets, and a zero-CGO wazero WASM plugin sandbox.",
     "",
     `- Complete single-file English documentation for LLMs: [llms-full.txt](${SITE_ORIGIN}/llms-full.txt)`,
     `- Release changelog feeds: [RSS 2.0 (${SITE_ORIGIN}/feed.xml)](${SITE_ORIGIN}/feed.xml) | [Atom 1.0 (${SITE_ORIGIN}/atom.xml)](${SITE_ORIGIN}/atom.xml)`,
@@ -740,7 +740,7 @@ function generateChangelogFeeds(siteConfig: SiteConfig): void {
 
   const feedTitle = "GemMux Releases";
   const feedDescription =
-    "Official release notes and changelog feed for GemMux — Zero-CGO multi-protocol API gateway for Google AI Studio & Vertex AI.";
+    "Official release notes and changelog feed for GemMux — Zero-CGO multi-protocol API gateway for Google AI Studio & Google Cloud Gemini platform (formerly Vertex AI).";
   const rssUrl = `${SITE_ORIGIN}/feed.xml`;
   const atomUrl = `${SITE_ORIGIN}/atom.xml`;
   const releasesHtmlUrl = "https://github.com/GemMux/GemMux/releases";

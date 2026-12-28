@@ -34,8 +34,8 @@ Third-party Go applications and the isolated Wails desktop wrapper (`desktop/`) 
 
 ## Build & Release Matrix
 
-`.github/workflows/release.yml`, `.goreleaser.yaml`, and `Dockerfile` build reproducible `CGO_ENABLED=0` artifacts on version tags (`v*`):
-- **Prebuilt Zero-CGO Binaries (GitHub Releases)**: `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64`, `windows/arm64` with `checksums.txt`.
+`.github/workflows/release.yml`, root `VERSION`, and `Dockerfile` build reproducible `CGO_ENABLED=0` artifacts automatically whenever a PR bumping `VERSION` is merged into `main` (or on explicit `v*.*.*` tag pushes / `workflow_dispatch`):
+- **Prebuilt Zero-CGO Binaries (GitHub Releases)**: `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64`, `windows/arm64` packaged with unified `checksums.txt` and release notes extracted from `CHANGELOG.md`.
 - **Multi-Arch Docker Images (Docker Hub)**: Published as `linux/amd64` and `linux/arm64` manifests to Docker Hub (`elleryhe/gemmux:latest` by default; configured via `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, and optional `vars.DOCKERHUB_REPO`).
-- **Wails Desktop Bundles**: Built in isolated `desktop/go.mod` for `darwin/universal`, `windows/amd64`, and `linux/amd64`.
+- **Wails Desktop Bundles**: Built in isolated `desktop/go.mod` for `darwin/universal`, `windows/amd64`, and `linux/amd64` (`webkit2_41`) and attached to the same atomic GitHub Release.
 - **4-SDK Contract Regression Suite (`test/contract`)**: Runs under `go test -race ./...` in CI verifying Native GenAI Fast-Path, Interactions affinity, OpenAI Chat/Audio, Anthropic streaming, explicit allowlist, and `/metrics`.

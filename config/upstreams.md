@@ -1,11 +1,15 @@
 ---
 title: "Upstream Providers & Models"
-description: "Configure Google AI Studio key pools, Vertex AI channels, multi-region GCS buckets, explicit model onboarding, and Day-0 unlisted models."
+description: "Configure Google AI Studio (Gemini Developer API) key pools, Google Cloud Gemini platform (formerly Vertex AI) channels, multi-region GCS buckets, explicit model onboarding, and Day-0 unlisted models."
 ---
 
 # Upstream Providers & Models
 
-GemMux lets you combine multiple Google AI Studio key pools and Google Cloud Vertex AI projects behind one endpoint, ordered by priority (`priority: 0` is tried first, followed by `1`, `2`, and so on).
+GemMux lets you combine multiple **Google AI Studio (Gemini Developer API)** key pools and **Google Cloud Gemini platform (formerly Vertex AI)** projects behind one endpoint, ordered by priority (`priority: 0` is tried first, followed by `1`, `2`, and so on).
+
+::: info Naming Note: Gemini platform (formerly Vertex AI)
+Google Cloud renamed **Vertex AI** (briefly *Gemini Enterprise Agent Platform*) to the **Gemini platform** / **Gemini platform API**. Underlying endpoints (`aiplatform.googleapis.com`) and billing remain 100% backwards-compatible, and GemMux retains the concise `upstreams.vertex:` YAML key for stability.
+:::
 
 ## Priority Failover Strategy
 
@@ -46,9 +50,9 @@ upstreams:
 - **`tier`**: Set `"free"` for free-tier keys (`$0` settled cost in the ledger) or `"paid"` for billing-enabled keys.
 - **`allow_unlisted_models`**: Defaults to `false`. Setting `true` lets you test newly launched Google models on Day-0 through this AI Studio channel without adding them to `models:` first. Requests admitted this way **never** spill over to Vertex AI channels.
 
-## Google Cloud Vertex AI Channels
+## Google Cloud Gemini platform Channels (formerly Vertex AI)
 
-GemMux supports three official Vertex AI authentication methods: `service_account`, `adc` (Application Default Credentials), and `express` (Vertex AI Express API key).
+GemMux supports all three official Gemini platform API authentication methods: `service_account`, `adc` (Application Default Credentials), and `express` (**Gemini platform in express mode**).
 
 ```yaml
 upstreams:

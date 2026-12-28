@@ -106,5 +106,6 @@ func main() {
 ## 使用建议
 
 - **`base_url` 不要附加 `/v1beta`**：官方 SDK 会自动拼接 `/v1beta/...`，直接填根地址（如 `http://127.0.0.1:8080`）即可。
+- **一套客户端透明打通双后端**：客户端只需按标准 Gemini Developer API 方式传入 `api_key="gm-sk-..."` 与 `base_url`（无需在客户端切 `enterprise=True` / `vertexai=True`），GemMux 会在后端透明路由至 Google AI Studio 或 Google Cloud Gemini 平台（原 Vertex AI）。
 - **免费算词不占预算**：`client.models.count_tokens(...)` 不会占用并发押金，也不计入日/月消费上限。
-- **思维链签名保护**：携带 `thoughtSignature` 的多轮推理请求会自动留在同一体系内（AI Studio 只在 AI Studio 池内重试，Vertex 只在 Vertex 内重试），杜绝跨后端签名校验失败。
+- **思维链签名保护**：携带 `thoughtSignature` 的多轮推理请求会自动留在同一体系内（AI Studio 只在 AI Studio 池内重试，Gemini 平台 / Vertex AI 只在同一体系内重试），杜绝跨后端签名校验失败。

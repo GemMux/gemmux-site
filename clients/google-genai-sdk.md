@@ -106,5 +106,6 @@ func main() {
 ## Tips for Best Caching & Reliability
 
 - **Do not add `/v1beta` to `base_url`**: The Google GenAI SDKs append `/v1beta/...` automatically; use the bare origin (`http://127.0.0.1:8080`).
+- **One SDK for Both Google Backends**: Point your SDK at GemMux using the standard Gemini Developer API client mode (`api_key="gm-sk-..."`, no `enterprise=True` / `vertexai=True` required on the client)—GemMux transparently routes and translates to Google AI Studio or Google Cloud Gemini platform (formerly Vertex AI) behind the scenes.
 - **Token counting is free**: `client.models.count_tokens(...)` never holds a budget deposit or counts against daily USD spend.
-- **Multi-turn reasoning (`thoughtSignature`)**: GemMux automatically keeps multi-turn reasoning conversations inside the same backend family (AI Studio stays on AI Studio; Vertex stays on Vertex) so thought signatures stay valid.
+- **Multi-turn reasoning (`thoughtSignature`)**: GemMux automatically keeps multi-turn reasoning conversations inside the same backend family (AI Studio stays on AI Studio; Gemini platform / Vertex AI stays on Gemini platform) so thought signatures stay valid.

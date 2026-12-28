@@ -1,13 +1,13 @@
 ---
 layout: home
 title: "GemMux"
-titleTemplate: ":title — Zero-CGO Multi-Protocol Gateway for Google AI Studio & Vertex AI"
-description: "Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio and Google Cloud Vertex AI."
+titleTemplate: ":title — Zero-CGO Gateway for Google AI Studio & Gemini platform (Vertex AI)"
+description: "Lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for Google AI Studio (Gemini Developer API) and Google Cloud Gemini platform (formerly Vertex AI)."
 
 hero:
   name: "GemMux"
-  text: "Multi-Protocol, Bill-Shock-Proof Gateway for Google AI Studio & Vertex AI"
-  tagline: "One lightweight binary for Google AI Studio and Vertex AI. Connect Google's official gemini-api CLI, GenAI SDKs, Claude Code, and OpenAI tools with automatic Free-to-Paid failover, hard budget caps, and zero prefix-cache loss."
+  text: "Multi-Protocol, Bill-Shock-Proof Gateway for Google AI Studio & Gemini platform"
+  tagline: "One lightweight binary for Google AI Studio (Gemini Developer API) and Google Cloud Gemini platform (formerly Vertex AI). Connect Google's official gemini-api CLI, GenAI SDKs, Claude Code, and OpenAI tools with automatic Free-to-Paid failover, hard budget caps, and zero prefix-cache loss."
   image:
     light: /logo-light.svg
     dark: /logo-dark.svg
@@ -28,8 +28,8 @@ features:
     details: Point Google's official gemini-api CLI or Python/TypeScript/Go GenAI SDKs straight at your GemMux root URL with an API key—no custom path prefix required and zero prefix-cache penalty on Gemini 4.
     link: /clients/gemini-api-cli
     linkText: Connect gemini-api CLI
-  - title: Free-First Key Pools & Vertex AI Fallback
-    details: Consume free Google AI Studio keys first and fail over transparently to paid keys or Google Cloud Vertex AI on 429 rate limits, with per-channel proxies, multi-region GCS buckets, and optional Day-0 unlisted model access on AI Studio.
+  - title: Free-First Key Pools & Gemini platform (Vertex AI) Fallback
+    details: Consume free Google AI Studio keys first and fail over transparently to paid keys or Google Cloud Gemini platform (formerly Vertex AI) on 429 rate limits, with per-channel proxies, multi-region GCS buckets, and optional Day-0 unlisted model access on AI Studio.
     link: /config/upstreams
     linkText: Configure Upstreams
   - title: Hard Budget Caps That Stop Bill Shock

@@ -1,11 +1,15 @@
 ---
 title: "上游渠道与模型"
-description: "配置 Google AI Studio 密钥池、Vertex AI 渠道、多区域 GCS 存储桶、显式模型白名单与 AI Studio Day-0 新模型直通。"
+description: "配置 Google AI Studio（Gemini Developer API）密钥池、Google Cloud Gemini 平台（原 Vertex AI）渠道、多区域 GCS 存储桶、显式模型白名单与 AI Studio Day-0 新模型直通。"
 ---
 
 # 上游渠道与模型
 
-GemMux 可以把多个 Google AI Studio 密钥池与 Google Cloud Vertex AI 项目汇聚在同一个入口之后，按 `priority`（优先级数字越小越先调度）自动分级接力。
+GemMux 可以把多个 **Google AI Studio（Gemini Developer API）** 密钥池与 **Google Cloud Gemini 平台（原 Vertex AI）** 项目汇聚在同一个入口之后，按 `priority`（优先级数字越小越先调度）自动分级接力。
+
+::: info 命名说明：Gemini 平台（原 Vertex AI）
+Google Cloud 已将原 **Vertex AI**（过渡期曾称 *Gemini Enterprise Agent Platform*）正式更名为 **Gemini 平台（Gemini platform / Gemini platform API）**。底层接口域名（`aiplatform.googleapis.com`）与计费结构 100% 向后兼容，GemMux 的配置文件也继续保留简洁稳定的 `upstreams.vertex:` 字段名。
+:::
 
 ## 推荐的三级优先级组合
 
@@ -45,9 +49,9 @@ upstreams:
 - **`tier`**：免费 Key 填 `"free"`（账本记为 `$0`），绑卡付费 Key 填 `"paid"`。
 - **`allow_unlisted_models`**：默认 `false`。设为 `true` 后，你可以在 Google 发布全新模型的当天直接通过该 AI Studio 渠道尝鲜调用，无需先手动加白名单；同时 GemMux 会严格保证这类未登记模型**绝不会**溢流到 Vertex AI 渠道产生意外云费用。
 
-## Google Cloud Vertex AI 渠道
+## Google Cloud Gemini 平台渠道（原 Vertex AI）
 
-支持三种官方鉴权模式：`service_account`（服务账号 JSON）、`adc`（环境默认凭据）与 `express`（Vertex AI Express API Key）。
+支持全部三种官方 Gemini platform API 鉴权模式：`service_account`（服务账号 JSON）、`adc`（环境默认凭据）与 `express`（**Gemini 平台 Express 模式**）。
 
 ```yaml
 upstreams:
