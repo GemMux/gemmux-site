@@ -7,7 +7,7 @@ description: "专为 Google AI Studio 与 Google Cloud Vertex AI 打造的轻量
 hero:
   name: "GemMux"
   text: "面向 Google AI Studio 与 Vertex AI 的多协议防天价账单网关"
-  tagline: "基于纯 Go、SQLite WAL 与 wazero WASM 构建。以零解析 Fast-Path 保全 Gemini 4 的 95% 隐式前缀缓存，兼容 OpenAI 与 Anthropic 客户端，并通过无锁并发押金彻底守住你的 GCP 预算底线。"
+  tagline: "单一零 CGO 可执行文件，同时管理 Google AI Studio 与 Vertex AI。一键接入官方 gemini-api CLI、GenAI SDK、Claude Code 与 OpenAI 客户端，支持免费额度优先调度、硬预算熔断与 95% 前缀缓存无损透传。"
   image:
     light: /logo-light.svg
     dark: /logo-dark.svg
@@ -17,89 +17,58 @@ hero:
       text: 快速开始
       link: /zh/guide/quick-start
     - theme: alt
-      text: 使用手册
-      link: /zh/guide/introduction
+      text: 接入 gemini-api CLI
+      link: /zh/clients/gemini-api-cli
     - theme: alt
       text: 架构手册
       link: /zh/reference/architecture
 
 features:
-  - title: 零解析 Fast-Path 与 95% 隐式前缀缓存
-    details: 在干净根域名直接提供 Google AI Studio 与 Vertex AI 原生路由，完美适配 google-genai SDK 与 gemini-api CLI。未触发覆写、虚拟文件或请求改写型 WASM 插件的流量零解析字节级透传，完整保全 Gemini 4 隐式缓存命中率。
-    link: /zh/protocols/native-fastpath
-    linkText: 了解原生 Fast-Path
-  - title: OpenAI 智能双模与 Anthropic 桥接
-    details: /v1/chat/completions、/v1/embeddings 与 /v1/images/* 默认直通 Google 官方 /v1beta/openai/* 通道；遇到虚拟文件、参数覆写、/v1/responses 或 /v1/messages 时自动切换至本地 GemMux/cpa-translator。
-    link: /zh/protocols/openai
-    linkText: 配置多协议桥接
-  - title: 55 天全有状态粘性与签名体系隔离
-    details: 分片内存 LRU + SQLite WAL 持久路由（background 后台任务同步落盘）完整覆盖 interactions、batches、cachedContents、agents、voices 与 fileSearchStores，携带 thoughtSignature 时严禁跨 AI Studio 与 Vertex AI 故障切换。
-    link: /zh/protocols/affinity
-    linkText: 查看粘性路由机制
-  - title: 固定并发押金硬熔断与被动 429 池
-    details: 无需本地分词器、无 Base64 Content-Length 误杀，以无锁分档固定并发押金、Flex/Standard/Priority 多档计费与跨重启后台冻结彻底封堵并发偷跑；配合被动 429 识别自动区分 RPM 退避与太平洋午夜 RPD 恢复。
-    link: /zh/governance/billing-and-quotas
-    linkText: 配置预算与风控
-  - title: 锁定 Verbatim 语音、Files 暂存转发与双代际 Live
-    details: /v1/audio/* 强制锁定 verbatim 转写与 TTS；/upload/v1beta/files 配备 4 KB 魔数校验、SHA-256 去重、singleflight 懒上推与 48 小时 GCS 回收；支持 Live Interactions 与 BidiGenerateContent 双代际 WebSocket 15 秒实消熔断。
-    link: /zh/media/files
-    linkText: 配置多模态与实时通道
-  - title: 零 CGO wazero WASM 插件与 CLI 一键配置
-    details: 支持编译期 Go 原生插件与热加载 ./plugins/*.wasm 沙箱（16 MiB 内存上限、500 ms 超时、白名单出网、二进制流自动旁路），内置 React 控制台、隔离式 Wails 桌面端以及 Claude Code / Codex / gemini-api 一键注入器。
-    link: /zh/governance/plugins
-    linkText: 探索插件与沙箱
+  - title: 原生适配 Google gemini-api CLI 与 GenAI SDK
+    details: 直接将官方 gemini-api CLI 或 Python / TypeScript / Go GenAI SDK 指向 GemMux 根域名并填写 API Key，无需额外路径前缀，完整保留 Gemini 4 的 95% 隐式前缀缓存。
+    link: /zh/clients/gemini-api-cli
+    linkText: 接入 gemini-api CLI
+  - title: 免费额度优先与 Vertex AI 自动兜底
+    details: 优先消耗 AI Studio 免费 Key，触发 429 限流时自动切换至付费 Key 或 Vertex AI；支持独立代理、多区域 GCS 存储桶，以及 AI Studio 渠道专属 Day-0 新模型直通。
+    link: /zh/config/upstreams
+    linkText: 配置上游渠道
+  - title: 防天价账单硬预算熔断与告警
+    details: 按上游渠道或用户令牌独立设置日/月预算上限与并发数限制，覆盖 Deep Research 后台任务与 Live 实时音视频，并支持飞书、Telegram、Slack 与通用 Webhook 告警。
+    link: /zh/config/budgets
+    linkText: 配置预算与告警
+  - title: 开箱即用 Claude Code、OpenAI 与 Codex CLI
+    details: 将 claude-sonnet-4-5、gpt-4o 等常见模型别名映射至 gemini-4-neon，让 Claude Code、Codex CLI 与各类 OpenAI / Anthropic 工具无缝复用你的 Google 额度。
+    link: /zh/clients/claude-code
+    linkText: 接入 AI 客户端
+  - title: 语音转写/TTS、大文件桥接与 Live 实时语音
+    details: 通过 /v1/audio/* 实现纯净逐字转写与语音合成，支持最高 2 GiB 文件一次上传跨渠道复用，并在 Live 实时会话断连时自动止损计费。
+    link: /zh/clients/audio-files-live
+    linkText: 使用语音与大文件
+  - title: 嵌入式 Web 控制台、一键 CLI 注入与插件市场
+    details: 在浏览器直观管理 Key、消费账本、在线 Live 会话与社区 WASM 插件，内置 gemini-api、Claude Code、Codex CLI 一键备份与配置注入。
+    link: /zh/management/webui-and-plugins
+    linkText: 使用控制台与插件
 ---
 
-## 请求数据面总览
-
-```mermaid
-flowchart LR
-    subgraph Ingest["下游客户端"]
-        N["原生 GenAI 与 gemini-api"]
-        O["OpenAI 与 Anthropic SDK"]
-        M["Audio / Files / Live 客户端"]
-    end
-
-    subgraph Core["GemMux 零 CGO 网关核心"]
-        G["鉴权 + 模型白名单 + 固定押金闸门"]
-        FP["零解析 Fast-Path"]
-        TR["智能双模 + cpa-translator"]
-        MD["Verbatim 语音 + Files 桥接 + 双代际 Live"]
-        SC["55 天粘性路由 + 被动 429 调度器"]
-        DB[("SQLite WAL 账本与粘性表")]
-    end
-
-    subgraph Upstream["Google 官方后端"]
-        AS["Google AI Studio"]
-        VX["Google Cloud Vertex AI"]
-    end
-
-    N --> G
-    O --> G
-    M --> G
-    G --> FP
-    G --> TR
-    G --> MD
-    FP --> SC
-    TR --> SC
-    MD --> SC
-    SC --> AS
-    SC --> VX
-    DB <--> G
-    DB <--> SC
-```
-
-## Docker 快速部署
+## 通过 Docker Hub 快速部署
 
 ```bash
+cp config.example.yaml config.yaml
 docker run -d \
   --name gemmux \
   --restart unless-stopped \
   -p 8080:8080 \
-  -v "$(pwd)/config.yaml:/app/config.yaml:ro" \
+  -v "$(pwd)/config.yaml:/app/config.yaml" \
   -v "$(pwd)/data:/app/data" \
   -v "$(pwd)/plugins:/app/plugins" \
-  ghcr.io/gemmux/gemmux:latest
+  elleryhe/gemmux:latest
 ```
 
-容器启动后在浏览器访问 `http://127.0.0.1:8080/`，输入 `config.yaml` 中配置的 `server.admin_secret` 即可进入内嵌控制台。零 CGO 二进制、Homebrew、`npx`、`uvx`、`winget` 与源码编译指南请参阅 [快速开始](/zh/guide/quick-start)。
+两条命令即可将 Google 官方 `gemini-api` CLI 连接到你的 GemMux 网关：
+
+```bash
+gemini-api configure --server-url http://127.0.0.1:8080 --api-key gm-sk-local-dev
+gemini-api generate --model gemini-4-neon "用三句话总结 Raft 共识算法。"
+```
+
+在浏览器打开 `http://127.0.0.1:8080/` 即可管理渠道、模型、预算与插件。GitHub Releases 预编译二进制与源码编译步骤请参阅 [快速开始](/zh/guide/quick-start)。

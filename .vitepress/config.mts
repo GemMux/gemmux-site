@@ -20,51 +20,63 @@ const enUserGuideSidebar: DefaultTheme.SidebarItem[] = [
   {
     text: "Getting Started",
     items: [
-      { text: "Project Overview", link: "/guide/introduction" },
+      { text: "What is GemMux", link: "/guide/introduction" },
       { text: "Quick Start", link: "/guide/quick-start" },
-      { text: "Desktop & CLI Setup", link: "/guide/desktop-and-cli" },
-      { text: "Configuration & Proxy", link: "/guide/configuration" },
-      { text: "Backup & Maintenance", link: "/guide/operations" },
     ],
   },
   {
-    text: "Protocols & Routing",
+    text: "Configuration",
     items: [
-      { text: "Native Fast-Path & Cache", link: "/protocols/native-fastpath" },
-      { text: "OpenAI Dual-Mode & Responses", link: "/protocols/openai" },
-      { text: "Anthropic Messages", link: "/protocols/anthropic" },
-      { text: "Stateful Affinity & Isolation", link: "/protocols/affinity" },
+      { text: "Basic Configuration", link: "/config/basic" },
+      { text: "Upstream Providers & Models", link: "/config/upstreams" },
+      { text: "Budgets, Quotas & Alerts", link: "/config/budgets" },
+      { text: "Operations & Scaling", link: "/config/operations" },
     ],
   },
   {
-    text: "Multimodal & Live",
+    text: "Client Setup",
     items: [
-      { text: "Verbatim Whisper & TTS", link: "/media/audio" },
-      { text: "Store-and-Forward Files & GCS", link: "/media/files" },
-      { text: "Dual-Generation Live & WebRTC", link: "/media/live" },
+      { text: "Google gemini-api CLI", link: "/clients/gemini-api-cli" },
+      { text: "Google GenAI SDKs", link: "/clients/google-genai-sdk" },
+      { text: "Claude Code & Anthropic", link: "/clients/claude-code" },
+      { text: "OpenAI SDK & Codex CLI", link: "/clients/openai-and-codex" },
+      { text: "Audio, Files & Live Voice", link: "/clients/audio-files-live" },
     ],
   },
   {
-    text: "Governance & Plugins",
+    text: "Management & Help",
     items: [
       {
-        text: "Deposits, Budgets & 429 Pool",
-        link: "/governance/billing-and-quotas",
+        text: "Web Console, Desktop & Plugins",
+        link: "/management/webui-and-plugins",
       },
-      { text: "Go & WASM Plugins", link: "/governance/plugins" },
+      { text: "Troubleshooting & FAQ", link: "/management/faq" },
     ],
   },
 ];
 
 const enArchitectureSidebar: DefaultTheme.SidebarItem[] = [
   {
-    text: "Architecture & Reference",
+    text: "Architecture Manual",
     items: [
       { text: "System Architecture", link: "/reference/architecture" },
-      { text: "Protocol Decision Matrix", link: "/reference/protocol-matrix" },
-      { text: "Security & WASM Sandbox", link: "/reference/security" },
-      { text: "SQLite Ledger Schema", link: "/reference/database-schema" },
-      { text: "Admin REST API", link: "/reference/admin-api" },
+      {
+        text: "Protocol Routing & Fast-Path",
+        link: "/reference/protocol-matrix",
+      },
+      {
+        text: "Stateful Affinity, Files & Live",
+        link: "/reference/stateful-and-realtime",
+      },
+      {
+        text: "Security, Deposits & Plugins",
+        link: "/reference/security-and-plugins",
+      },
+      {
+        text: "Storage Schema & Redis Lua",
+        link: "/reference/database-schema",
+      },
+      { text: "Admin API & Telemetry", link: "/reference/admin-api" },
       { text: "SDK & Release Pipeline", link: "/reference/sdk-and-releasing" },
     ],
   },
@@ -76,54 +88,63 @@ const zhUserGuideSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: "项目简介", link: "/zh/guide/introduction" },
       { text: "快速开始", link: "/zh/guide/quick-start" },
-      { text: "桌面端与 CLI 一键配置", link: "/zh/guide/desktop-and-cli" },
-      { text: "配置文件与代理", link: "/zh/guide/configuration" },
-      { text: "备份与日常运维", link: "/zh/guide/operations" },
     ],
   },
   {
-    text: "协议与路由",
+    text: "配置指南",
+    items: [
+      { text: "基础配置", link: "/zh/config/basic" },
+      { text: "上游渠道与模型", link: "/zh/config/upstreams" },
+      { text: "预算、配额与告警", link: "/zh/config/budgets" },
+      { text: "运维、备份与扩展", link: "/zh/config/operations" },
+    ],
+  },
+  {
+    text: "客户端接入",
+    items: [
+      { text: "Google gemini-api CLI", link: "/zh/clients/gemini-api-cli" },
+      { text: "Google GenAI SDK", link: "/zh/clients/google-genai-sdk" },
+      { text: "Claude Code 与 Anthropic", link: "/zh/clients/claude-code" },
+      { text: "OpenAI SDK 与 Codex CLI", link: "/zh/clients/openai-and-codex" },
+      { text: "语音、大文件与实时音视频", link: "/zh/clients/audio-files-live" },
+    ],
+  },
+  {
+    text: "管理与帮助",
     items: [
       {
-        text: "原生 Fast-Path 与缓存保护",
-        link: "/zh/protocols/native-fastpath",
+        text: "控制台、桌面端与插件",
+        link: "/zh/management/webui-and-plugins",
       },
-      { text: "OpenAI 双模与 Responses", link: "/zh/protocols/openai" },
-      { text: "Anthropic Messages", link: "/zh/protocols/anthropic" },
-      { text: "有状态粘性与体系隔离", link: "/zh/protocols/affinity" },
-    ],
-  },
-  {
-    text: "多模态与实时语音",
-    items: [
-      { text: "Verbatim 语音转写与 TTS", link: "/zh/media/audio" },
-      { text: "暂存转发 Files 与 GCS 回收", link: "/zh/media/files" },
-      { text: "双代际 Live 与 WebRTC 门控", link: "/zh/media/live" },
-    ],
-  },
-  {
-    text: "风控与插件",
-    items: [
-      {
-        text: "固定押金、预算与 429 池",
-        link: "/zh/governance/billing-and-quotas",
-      },
-      { text: "Go 与 WASM 插件开发", link: "/zh/governance/plugins" },
+      { text: "常见问题与排错", link: "/zh/management/faq" },
     ],
   },
 ];
 
 const zhArchitectureSidebar: DefaultTheme.SidebarItem[] = [
   {
-    text: "架构与开发参考",
+    text: "架构手册",
     items: [
       { text: "系统架构总览", link: "/zh/reference/architecture" },
-      { text: "多协议决策矩阵", link: "/zh/reference/protocol-matrix" },
-      { text: "安全边界与 WASM 沙箱", link: "/zh/reference/security" },
-      { text: "SQLite 账本 Schema", link: "/zh/reference/database-schema" },
-      { text: "Admin REST API", link: "/zh/reference/admin-api" },
       {
-        text: "零依赖 SDK 与发布流程",
+        text: "协议路由与零解析 Fast-Path",
+        link: "/zh/reference/protocol-matrix",
+      },
+      {
+        text: "有状态粘性、Files 与 Live 引擎",
+        link: "/zh/reference/stateful-and-realtime",
+      },
+      {
+        text: "安全边界、押金账本与插件开发",
+        link: "/zh/reference/security-and-plugins",
+      },
+      {
+        text: "存储 Schema 与 Redis Lua",
+        link: "/zh/reference/database-schema",
+      },
+      { text: "Admin API 与可观测性", link: "/zh/reference/admin-api" },
+      {
+        text: "零依赖 SDK 与发布流水线",
         link: "/zh/reference/sdk-and-releasing",
       },
     ],
@@ -344,9 +365,13 @@ export default withMermaid(
             { text: "Quick Start", link: "/guide/quick-start" },
             {
               text: "User Guide",
-              link: "/guide/configuration",
-              activeMatch:
-                "^/(guide/(desktop-and-cli|configuration|operations)|protocols/|media/|governance/)",
+              link: "/config/basic",
+              activeMatch: "^/(config/|management/)",
+            },
+            {
+              text: "Client Setup",
+              link: "/clients/gemini-api-cli",
+              activeMatch: "^/clients/",
             },
             {
               text: "Architecture",
@@ -356,9 +381,9 @@ export default withMermaid(
           ],
           sidebar: {
             "/guide/": enUserGuideSidebar,
-            "/protocols/": enUserGuideSidebar,
-            "/media/": enUserGuideSidebar,
-            "/governance/": enUserGuideSidebar,
+            "/config/": enUserGuideSidebar,
+            "/clients/": enUserGuideSidebar,
+            "/management/": enUserGuideSidebar,
             "/reference/": enArchitectureSidebar,
           },
           editLink: {
@@ -383,9 +408,13 @@ export default withMermaid(
             { text: "快速开始", link: "/zh/guide/quick-start" },
             {
               text: "使用手册",
-              link: "/zh/guide/configuration",
-              activeMatch:
-                "^/zh/(guide/(desktop-and-cli|configuration|operations)|protocols/|media/|governance/)",
+              link: "/zh/config/basic",
+              activeMatch: "^/zh/(config/|management/)",
+            },
+            {
+              text: "客户端接入",
+              link: "/zh/clients/gemini-api-cli",
+              activeMatch: "^/zh/clients/",
             },
             {
               text: "架构手册",
@@ -395,9 +424,9 @@ export default withMermaid(
           ],
           sidebar: {
             "/zh/guide/": zhUserGuideSidebar,
-            "/zh/protocols/": zhUserGuideSidebar,
-            "/zh/media/": zhUserGuideSidebar,
-            "/zh/governance/": zhUserGuideSidebar,
+            "/zh/config/": zhUserGuideSidebar,
+            "/zh/clients/": zhUserGuideSidebar,
+            "/zh/management/": zhUserGuideSidebar,
             "/zh/reference/": zhArchitectureSidebar,
           },
           editLink: {
@@ -489,7 +518,7 @@ function generateLlmsArtifacts(siteConfig: SiteConfig): void {
     `- Release changelog feeds: [RSS 2.0 (${SITE_ORIGIN}/feed.xml)](${SITE_ORIGIN}/feed.xml) | [Atom 1.0 (${SITE_ORIGIN}/atom.xml)](${SITE_ORIGIN}/atom.xml)`,
     `- Source repository: [github.com/GemMux/GemMux](https://github.com/GemMux/GemMux)`,
     `- Documentation repository: [github.com/GemMux/gemmux-site](https://github.com/GemMux/gemmux-site)`,
-    `- License: Apache-2.0 (main gateway); MIT (cpa-translator & planned standalone components)`,
+    `- License: Apache-2.0 (main gateway); MIT (cpa-translator, gemmux-sdk, gemmux-plugins)`,
     "",
   ];
 

@@ -1,61 +1,58 @@
 ---
-title: "SQLite 账本 Schema"
-description: "GemMux SQLite WAL 数据库全部核心表结构说明：usage_logs、spend_buckets、active_background_deposits、resource_affinity 与 file_entries。"
+title: "存储 Schema 与 Redis Lua"
+description: "SQLite WAL / PostgreSQL 核心表结构说明与多副本 Redis Lua 原子押金闸门脚本机制。"
 ---
 
-# SQLite 账本 Schema
+# 存储 Schema 与 Redis Lua
 
-GemMux 启动时会在 `server.sqlite_path`（默认 `./data/gemmux.db`）中基于纯 Go `modernc.org/sqlite` 自动初始化全部表结构并启用 `journal_mode=WAL`。
+GemMux 默认使用零依赖纯 Go `modernc.org/sqlite`（`journal_mode=WAL` + busy timeout）存储于 `server.sqlite_path`，并可在 `storage:` 中切换为纯 Go **PostgreSQL**（`github.com/jackc/pgx/v5/stdlib`）搭配 **Redis Lua**（`github.com/redis/go-redis/v9`）实现多副本共享治理。
 
-## 核心数据表
+## 关系型核心表（SQLite WAL 与 PostgreSQL 通用）
 
 ### 1. `usage_logs`
 
-记录每一笔已完成结算的推理、语音及 Live 脉冲审计明细：
+记录每一条已结算的推理、语音与 Live 会话脉冲明细：
 
-| 字段 | 类型 | 说明 |
-| :--- | :--- | :--- |
-| `id` | `INTEGER PRIMARY KEY` | 单调递增审计流水号 |
-| `request_id` | `TEXT` | 请求或 Live 会话关联 ID |
-| `token_id` | `TEXT` | 下游客户端 Token 标识 |
-| `channel_id` / `key_id` | `TEXT` | 实际执行的 AI Studio / Vertex AI 通道与密钥 ID |
-| `backend_family` | `TEXT` | `aistudio` 或 `vertex` |
-| `protocol` | `TEXT` | `native`、`openai`、`anthropic`、`audio`、`live` |
-| `model` / `upstream_model` | `TEXT` | 下游请求别名与上游真实模型 ID |
-| `service_tier` | `TEXT` | `flex`（`0.5×`）、`standard`（`1.0×`）、`priority`（`1.8×`） |
-| `input_tokens`、`cached_tokens`、`output_tokens`、`thinking_tokens` | `INTEGER` | 从 `usageMetadata` 提取的分项 Token 计数 |
-| `cost_usd` | `REAL` | 实消结算金额（美元） |
-| `status_code` / `latency_ms` | `INTEGER` | 上游 HTTP 状态码与端到端耗时 |
-| `created_at` | `DATETIME` | UTC 结算时间 |
+| 字段 | 用途 |
+| :--- | :--- |
+| `id`, `request_id` | 单调递增审计 ID 与请求/会话关联 ID |
+| `token_id`, `channel_id`, `key_id`, `backend_family` | 下游令牌与来源 `aistudio` / `vertex` 目标 |
+| `protocol`, `model`, `upstream_model`, `service_tier` | 协议族、请求别名与上游真实模型、服务档位（`flex`/`standard`/`priority`） |
+| `input_tokens`, `cached_tokens`, `output_tokens`, `thinking_tokens` | 从 `usageMetadata` / Interactions `usage` 提取的 Token 分布 |
+| `cost_usd`, `status_code`, `latency_ms`, `created_at` | 结算美元金额、HTTP 状态码、耗时与 UTC 时间戳 |
 
 ### 2. `spend_buckets`
 
-按作用域（`channel` 或 `token`）聚合每日（`YYYY-MM-DD`）、每月（`YYYY-MM`）及历史累计花费，用于 `O(1)` 硬预算判定与 Webhook 阈值告警去重（`50%`、`80%`、`100%`）。
+按作用域（`channel` / `token`）聚合当日（`YYYY-MM-DD`）、当月（`YYYY-MM`）与累计消费，用于 O(1) 预算判定及 Webhook 阈值（`50%`、`80%`、`100%`）去重告警。
 
 ### 3. `active_background_deposits`
 
-持久化保存尚未到达终态的 `background: true` 后台长任务（如 Deep Research）并发押金：
+持久化保存异步 `background: true` 长任务（如 Deep Research）的重启不丢押金：
 
-| 字段 | 类型 | 说明 |
-| :--- | :--- | :--- |
-| `interaction_id` | `TEXT PRIMARY KEY` | Google 上游返回的 Interaction ID |
-| `channel_id` / `token_id` | `TEXT` | 冻结预算所属的通道与 Token 作用域 |
-| `deposit_usd` | `REAL` | 冻结美元押金，重启启动时自动重放回内存计数 |
-| `created_at` | `DATETIME` | 预占时间（终态轮询/取消/删除后自动释放） |
+| 字段 | 用途 |
+| :--- | :--- |
+| `interaction_id`（`PRIMARY KEY`） | Google 上游任务 ID |
+| `channel_id`, `token_id` | 承担本次并发押金冻结的作用域 |
+| `deposit_usd`, `created_at` | 冻结美元金额（重启自动重载，终态/取消/删除后立即释放） |
 
 ### 4. `resource_affinity`
 
-持久化 55 天全有状态资源粘性映射（`interactions`、`cachedContents`、`batches`、`voices`、`agents`、`environments`、`fileSearchStores`），并与内存分片 LRU 保持同步：
+与分片内存 LRU 同步的 55 天有状态路由映射表：
 
-| 字段 | 类型 | 说明 |
-| :--- | :--- | :--- |
-| `resource_id` | `TEXT PRIMARY KEY` | 有状态资源唯一标识 |
-| `resource_type` | `TEXT` | `interaction`、`cached_content`、`batch`、`voice`、`agent`、`environment`、`file_search_store` |
-| `backend_family` | `TEXT` | `aistudio` 或 `vertex`（执行严格体系隔离） |
-| `channel_id` / `key_id` / `project_id` | `TEXT` | 精确归属 Project 与密钥锁定信息 |
-| `expires_at` | `DATETIME` | 默认 55 天有效期 |
+| 字段 | 用途 |
+| :--- | :--- |
+| `resource_id`（`PRIMARY KEY`） | 有状态资源唯一标识 |
+| `resource_type` | `interaction`、`cached_content`、`batch`、`voice`、`agent`、`environment`、`file_search_store`、`operation`、`webhook` |
+| `backend_family`, `channel_id`, `key_id`, `project_id` | 精确的后端体系与源项目归属锁定 |
+| `expires_at` | 55 天自动过期时间 |
 
 ### 5. `file_entries` 与 `file_upstream_maps`
 
-- **`file_entries`**：登记虚拟标识 `gmux_id`、归属 `token_id`、流式 `sha256`、魔数校验后的真实 `mime_type`、`size_bytes`、本地路径、`local_evicted` 淘汰标记与 48 小时过期时间。
-- **`file_upstream_maps`**：记录 `(gmux_id, backend_key_or_bucket)` 对应的远端 AI Studio File URI 或 Vertex `gs://bucket/gemmux-tmp/...` URI，支撑 `singleflight` 并发复用与 48 小时 GCS 主动删除。
+- **`file_entries`**：记录虚拟 `gmux_id`、归属 `token_id`、流式 `sha256`、实测 `mime_type`、`size_bytes`、本地路径、`local_evicted` 状态与 48 小时 `expires_at`。
+- **`file_upstream_maps`**：记录 `(gmux_id, backend_key_or_bucket)` 到上游 AI Studio File URI 或多区域 Vertex `gs://bucket/gemmux-tmp/...` URI 的映射，驱动 `singleflight` 复用与 48 小时主动 GCS 垃圾回收。
+
+## 分布式 Redis Lua 原子押金闸门（`internal/ledger/redis_gate.go`）
+
+配置 `storage.redis_url` 后，所有 GemMux 副本通过两组服务端 Lua 脚本原子共享预算与并发计数：
+- **Acquire 脚本**：单次原子校验 `channel` 与 `token` 的日/月实消 + 全局在途押金 + 并发/后台并发数，并写入带 TTL（`storage.redis_lease_ttl_sec`，默认 `900s`）的租约键，防止单节点宕机永久泄露并发槽位。
+- **Release / Settle 脚本**：单次往返内原子删除租约、扣减在途押金与并发数，并累加共享日/月实消桶。

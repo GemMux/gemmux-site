@@ -1,27 +1,37 @@
 ---
-title: "Project Overview"
-description: "Why GemMux exists, how it differs from general multi-vendor proxies, and what makes it strictly dedicated to Google AI Studio and Vertex AI."
+title: "What is GemMux"
+description: "Why GemMux exists, what problems it solves for Google AI Studio and Vertex AI users, and how to choose the right setup."
 ---
 
-# Project Overview
+# What is GemMux
 
-**GemMux** is a lightweight, zero-CGO, multi-protocol, bill-shock-proof API gateway built strictly for **Google AI Studio** and **Google Cloud Vertex AI**.
+**GemMux** is a self-hosted API gateway built specifically for **Google AI Studio** and **Google Cloud Vertex AI**. It runs as a single lightweight binary (or Docker container) with an embedded web console, giving your CLI tools, SDKs, and team applications one unified endpoint.
 
-## Design Philosophy
+## Why Use GemMux?
 
-Generic multi-provider API relays typically strip or re-serialize Google-specific fields, break stateful Interactions and background Deep Research polling, miss Vertex AI's mandatory GCS `mimeType` rules, or leave GCP credit cards exposed during high-concurrency traffic spikes. GemMux takes the opposite approach: **100% focus on the official Google Gemini ecosystem**.
+Generic multi-provider proxies treat Gemini as an afterthought—often breaking prefix caching, losing background Deep Research sessions, or letting high-concurrency scripts burn through cloud budgets. GemMux focuses exclusively on Google's official APIs so everything works natively:
 
-### Six Core Pillars
+- **Combine Free Keys and Vertex AI**: Exhaust your free AI Studio keys first (`priority: 0`), then automatically fail over to paid AI Studio keys or Vertex AI when rate limits (`429`) occur.
+- **Stop Unexpected Cloud Bills**: Set hard daily/monthly USD caps and concurrency limits per channel or user token. Deep Research background jobs and Live voice sessions are tracked continuously—even across server restarts.
+- **Use Any Client**: Connect Google's official `gemini-api` CLI, official GenAI SDKs, **Claude Code**, **Codex CLI**, OpenAI SDKs, and Whisper/TTS tools to the same gateway.
+- **Keep Gemini 4 Prompt Caching Hot**: Native Google requests pass straight through untouched when no rewrites are configured, preserving up to 95% implicit prefix-cache savings.
+- **Works Behind Corporate or Regional Proxies**: Configure per-channel SOCKS5 or HTTP(S) proxies (or custom reverse-proxy domains on AI Studio) in one place instead of repeating proxy settings across every developer machine.
 
-1. **Zero-Parse Fast-Path**: Native Google traffic without JSONPath overrides, virtual `files/gmux_*` rewriting, or request-mutating WASM hooks bypasses JSON unmarshal/marshal bit-for-bit, protecting Gemini 4's 95% implicit prefix cache.
-2. **Clean Root Domain + Multi-Protocol Compatibility**: Native `google-genai` SDKs and `gemini-api --server-url` point directly at your gateway origin without extra path prefixes, while OpenAI (`/v1/chat/completions`, `/v1/responses`, `/v1/embeddings`, `/v1/images/*`, `/v1/audio/*`) and Anthropic (`/v1/messages`) clients work seamlessly over the same key pools.
-3. **Full 55-Day Stateful Affinity**: Sharded Memory-LRU backed by SQLite WAL (with synchronous WAL commits for `background: true` jobs) pins `interactions/{id}`, `cachedContents`, `batches`, `voices`, `agents`, `environments`, and `fileSearchStores` to their originating project, and strictly forbids cross-family (`AI Studio <-> Vertex AI`) failover whenever `thoughtSignature` is present.
-4. **Bill-Shock-Proof Fixed-Tier Deposits**: Instead of expensive local tokenizers or Base64-breaking `Content-Length / 4` heuristics, GemMux reserves lock-free fixed per-concurrency deposits (`inflight_deposit`), enforces `max_concurrency` and `max_bg_concurrency`, settles real multi-tier Google billing (`Flex 0.5x` / `Standard 1.0x` / `Priority 1.8x`), and keeps background task deposits locked across restarts.
-5. **First-Class Multimodal & Dual-Generation Live**: Strictly locked `verbatim` Whisper/TTS audio disguise, Store-and-Forward Files with 4 KB magic-byte checks, SHA-256 deduplication, `singleflight` lazy streaming, and 48 h active GCS GC, plus dual-generation Live WebSockets (`WSS /v1beta/interactions/live` and `BidiGenerateContent`) with 15 s real-spend pulse cutoffs.
-6. **Zero-CGO Extensibility**: Shipped as a single `CGO_ENABLED=0` binary using pure-Go `modernc.org/sqlite` and `wazero` WASM hot-load plugins alongside an embedded React 19 management console.
+## Supported Endpoints at a Glance
 
-## Upstream & Compliance Boundaries
+| Client Ecosystem | Base URL | What You Can Run |
+| :--- | :--- | :--- |
+| **Google `gemini-api` CLI & GenAI SDKs** | `http://127.0.0.1:8080` | `generateContent`, `Interactions` (incl. Deep Research & Agents), `Decisions`, `Files`, `Models`, `Live` WebSockets |
+| **Claude Code & Anthropic SDKs** | `http://127.0.0.1:8080` | `/v1/messages` (streaming & tool use mapped to Gemini models) |
+| **OpenAI SDKs & Codex CLI** | `http://127.0.0.1:8080/v1` | `/v1/chat/completions`, `/v1/responses`, `/v1/embeddings`, `/v1/images/*` |
+| **OpenAI Audio Clients** | `http://127.0.0.1:8080/v1` | `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/audio/speech` |
 
-- **Official Credentials Only**: GemMux exclusively supports official Google AI Studio API keys and official Google Cloud Vertex AI Service Accounts / ADC / Express credentials.
-- **Vertex AI Host Discipline**: Vertex AI channels always connect to official `googleapis.com` regional hosts (never custom `base_url`) while supporting unified `SOCKS5` / `HTTP(S)` `proxy_url` tunneling across inference, OAuth2 token exchange, GCS uploads, and WebSockets.
-- **Open-Source Licensing**: `GemMux/GemMux` is licensed under **Apache-2.0**, while protocol translator [`GemMux/cpa-translator`](https://github.com/GemMux/cpa-translator) and planned standalone ecosystem repos (`GemMux/gemmux-sdk`, `GemMux/gemmux-plugins`) are licensed under **MIT**.
+## Compliance Scope
+
+GemMux is built strictly for **official Google AI Studio API keys** and **official Google Cloud Vertex AI Service Accounts / ADC / Express keys**. It does not scrape consumer subscriptions or bypass provider terms of service.
+
+## Next Steps
+
+- Deploy in 2 minutes with [Quick Start](/guide/quick-start)
+- Connect Google's official CLI with [Google `gemini-api` CLI Setup](/clients/gemini-api-cli)
+- Curious about internal architecture, Go/WASM plugin APIs, or storage tables? Browse the [Architecture Manual](/reference/architecture).

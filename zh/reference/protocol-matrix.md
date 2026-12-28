@@ -1,24 +1,39 @@
 ---
-title: "多协议决策矩阵"
-description: "完整列出原生 Fast-Path、OpenAI 智能双模、Anthropic Messages、Audio、Files 与双代际 Live 的路由与转换判定条件。"
+title: "协议路由与零解析 Fast-Path"
+description: "详述零解析 Fast-Path 字节剪接、OpenAI 智能双模、Anthropic Messages、/v1beta/decisions 多区域主机与 cpa-translator 边界。"
 ---
 
-# 多协议决策矩阵
+# 协议路由与零解析 Fast-Path
 
-所有入站请求在完成下游 Token 鉴权、显式模型白名单解析与固定并发押金预占后，依据下表进入对应数据面流水线：
+每个入站请求都会依次经过下游令牌鉴权、显式（或 AI Studio Day-0 未登记）模型解析以及固定并发押金准入，再分派至五条专用执行管线之一。
 
-| 入站路由 | 默认执行路径 | 触发本地转换条件 | 状态粘性与隔离策略 |
+## 零解析 Fast-Path 缓存保全机制
+
+Gemini 4 的 **95% 隐式前缀缓存** 对前 `4,096+` Token 的 JSON 字节序与键序极其敏感：
+- `/v1beta/models/{model}:generateContent` 与 `:streamGenerateContent` 的模型名位于 URL Path 而非 JSON Body——只要未配置 `overrides`、不含 `files/gmux_*` 虚拟文件 URI、且未挂载修改请求正文的 `OnBeforeRequest` 插件，GemMux 会跳过所有 JSON 反序列化与重序列化，直接将原始 `http.Request.Body` 字节流原样透传至上游。
+- `/v1beta/interactions` 与 `/v1beta/decisions` 的 `"model"` 位于 JSON 体中——当需要改写模型别名且不涉及其他覆写时，`internal/override` 直接对顶层 `"model"` 字符串执行外科手术式字节剪接，其余字节纹丝不动。
+
+## 多协议路由决策矩阵
+
+| 入站路由 | 默认执行模式 | 触发本地改写 / 转换条件 | 有状态粘性与特殊规则 |
 | :--- | :--- | :--- | :--- |
-| `POST /v1beta/models/{model}:generateContent` 与 `:streamGenerateContent` | **零解析 Fast-Path** | 含 `files/gmux_*`、配置了 `overrides`、需 Vertex 归一化或触发请求改写钩子 | `thoughtSignature` 严禁跨体系切流 |
-| `POST /v1beta/interactions` | **零解析 Fast-Path**（别名仅做顶层 `"model"` 字节切片替换） | 含 `files/gmux_*`、配置了 `overrides` 或触发请求改写钩子 | `previous_interaction_id` 锁 Project；`background: true` 同步写 WAL |
-| `GET/DELETE /v1beta/interactions/{id}`、`POST .../cancel` 与 `:cancel` | **粘性直通透传** | 无 | 强查 `resource_affinity` 锁定原后端 |
-| `/v1beta/cachedContents`、`/batches`、`/voices`、`/agents`、`/environments`、`/fileSearchStores` | **粘性直通透传** | 无 | 按创建 Project 锁定 |
-| `POST /v1/chat/completions` | **Google 官方云端直通**（`/v1beta/openai/chat/completions`） | 含 `files/gmux_*`、配置原生 JSONPath 覆写或启用改写型 WASM 插件 → `cpa-translator` | 自动回填请求别名 + 体系隔离 |
-| `POST /v1/embeddings`、`POST /v1/images/*` | **Google 官方云端直通**（`/v1beta/openai/*`） | 无 | 自动回填请求别名 |
-| `POST /v1/responses` | **本地 `cpa-translator`**（`Responses <-> Interactions/Gemini`） | 始终 | `previous_response_id` 经 `SetExternalPreviousResponseResolver` 接入 SQLite WAL |
+| `GET /v1beta/models`、`GET /v1beta/models/{model}`、`GET /v1/models/{id}` | **本地零上游直出** | 无 | 直接从白名单组装返回（支撑 `gemini-api models get` 无上游延迟） |
+| `POST /v1beta/models/{model}:countTokens` | **零解析 Fast-Path** | 虚拟文件 / 覆写 | `skipDeposit: true`（绝不预占并发押金或计费） |
+| `POST /v1beta/models/{model}:generateContent` 与 `:streamGenerateContent` | **零解析 Fast-Path** | `files/gmux_*`、令牌 `overrides`、Vertex `role` 补全或改写型钩子 | `thoughtSignature` 体系隔离（严禁 `AI Studio <-> Vertex` 切换） |
+| `POST /v1beta/interactions` | **零解析 Fast-Path**（别名时字节剪接 `"model"`） | `files/gmux_*`、令牌 `overrides` 或改写型钩子 | `previous_interaction_id` 项目锁定 + `background: true` 同步落盘 DB |
+| `POST /v1beta/decisions` | **零解析 Fast-Path**（`decisions_max_bytes` 独立 110 MiB 上限） | 字节剪接 `"model"` / 虚拟文件 | `gemini-decision-1` 强锁 AI Studio；Vertex `gemini-decision-2` 自动映射 `aiplatform.{us\|eu}.rep.googleapis.com`；识别 `X-Vertex-AI-LLM-Shared-Request-Type: priority` 按 `1.8×` 计费 |
+| `GET/DELETE /v1beta/{interactions,cachedContents,batches,voices,agents,environments,fileSearchStores,operations,webhooks}/{id}` | **直连粘性回源** | `:cancel` 规范化为 `/cancel` | 强制查询 `resource_affinity`；`skipDeposit: true` |
+| `POST /v1/chat/completions` | **Google 官方云端直通**（`/v1beta/openai/chat/completions`） | `files/gmux_*`、原生 JSONPath 覆写、`SupportsOpenAICompat=false` 或改写型 WASM 插件 → `cpa-translator` | 响应别名回填 + 体系隔离 |
+| `POST /v1/embeddings`、`POST /v1/images/*` | **Google 官方云端直通**（`/v1beta/openai/*`） | 无 | 响应别名回填 |
+| `POST /v1/responses` | **本地 `cpa-translator`**（`Responses <-> Interactions/Gemini`） | 始终 | 通过 `SetExternalPreviousResponseResolver` 对接粘性存储 |
 | `POST /v1/messages` | **本地 `cpa-translator`**（`Anthropic <-> Gemini`） | 始终 | `thoughtSignature` 体系隔离 + 别名回填 |
-| `POST /v1/audio/transcriptions` 与 `/translations` | **Verbatim 锁定引擎**（`gemini-transcribe-1`） | 始终（`> 14 MiB` 自动转入 Files 引擎） | 临时文件 48 小时后自动回收 |
-| `POST /v1/audio/speech` | **TTS 伪装引擎**（`gemini-3.8-flash-tts`，PCM → WAV） | 始终 | 无状态 |
-| `/upload/v1beta/files`、`/v1beta/files/{id}` | **暂存转发 Files 引擎** | 始终（推理引用时 `singleflight` 懒上推） | Token 隔离的 `files/gmux_*` 注册表 |
-| `WSS /v1beta/interactions/live`、`WSS ...BidiGenerateContent` | **双代际 Live WebSocket 代理** | 最小化握手适配（`store: false`） | 15 秒实消脉冲 + 统一代理隧道 |
-| `POST /v1beta/interactions/{id}:webrtc`、`.../auth_tokens` | **仅直连透传 + 看门狗** | 通道配置 `proxy_url` 时自动禁用 | 后台 Watchdog 超时/超预算远程撤销并取消 |
+| `POST /v1/audio/transcriptions` 与 `/translations` | **Verbatim 锁定引擎**（`gemini-transcribe-1`） | 始终（`> 14 MiB` 自动走 Files 桥接） | 严格锁定 `mode: verbatim`、`diarization_mode: "none"`，丢弃 `prompt`/`temperature` |
+| `POST /v1/audio/speech` | **TTS 伪装引擎**（`gemini-3.8-flash-tts`，24 kHz PCM → WAV） | 始终 | 无状态 |
+| `/upload/v1beta/files`、`/v1beta/files/{id}` | **暂存转发 Files 引擎** | 始终（引用时 `singleflight` 懒上推） | 令牌隔离的 `files/gmux_*` 注册表 |
+| `WSS /v1beta/interactions/live`、`WSS ...BidiGenerateContent` | **双代际 Live 代理** | 最小化握手改写（`store: false`） | 15 秒实消脉冲 + 异常断连主动下发 `interaction.complete` |
+| `POST /v1beta/interactions/{id}:webrtc`、`.../auth_tokens` | **直连透传 + 后台看门狗** | 渠道配置 `proxy_url` 时自动 `422` 拦截 | 后台看门狗在超时/超预算时主动终止 |
+
+## 分层白名单与 `allow_unlisted_models`
+
+- **默认严格白名单**：未在 `models:` 中启用的模型在进入调度器前即返回 `404`。
+- **AI Studio 专属 Day-0 逃生舱**：当 AI Studio 渠道启用 `allow_unlisted_models: true` 时，`internal/catalog` 将该次解析标记为 `UnlistedOnly: true`，调度器（`RequireAllowUnlisted: true`）仅允许路由至启用了该选项的 AI Studio 渠道，**无条件屏蔽所有 Vertex AI 渠道**。

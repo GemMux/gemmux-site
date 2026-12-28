@@ -5,15 +5,29 @@ All notable changes to **GemMux** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-12-28
+## [0.4.0] - 2026-12-28
 
 ### Added
 
-- **Standalone MIT Ecosystem Extraction (`GemMux/gemmux-sdk` & `GemMux/gemmux-plugins`)**: Extracted the zero-dependency Google wire codec packages (`vertexnorm`, `resumable`, `audio`, `live`) into standalone MIT module [`github.com/gemmux/gemmux-sdk v1.0.0`](https://github.com/GemMux/gemmux-sdk) and published the official WASI WASM plugin registry [`GemMux/gemmux-plugins v1.0.0`](https://github.com/GemMux/gemmux-plugins) with deterministic SHA-256 `index.json`.
-- **Optional Distributed Cluster Storage (`storage:` PostgreSQL + Redis Lua)**: Added pure-Go PostgreSQL (`pgx/v5/stdlib`) durable storage support for `usage_logs`, `spend_buckets`, `active_background_deposits`, and `resource_affinity`, paired with an atomic Redis (`go-redis/v9`) Lua script deposit & concurrency gate (`internal/ledger/redis_gate.go`) for multi-replica budget protection while retaining zero-dep SQLite WAL as the default.
+- **2026.12 Gemini Endpoint & Multi-Region Parity**:
+  - Added local zero-upstream `GET /v1beta/models/{model}` and `GET /v1/models/{model}` responses for `gemini-api models get` and SDK metadata discovery, and exempted `:countTokens` from concurrency deposits.
+  - Added independent 110 MiB body limit (`server.decisions_max_bytes`) for `/v1beta/decisions`, locked `gemini-decision-1` strictly to AI Studio, routed Vertex `gemini-decision-2` through multi-region `aiplatform.{us|eu}.rep.googleapis.com` (`gemmux-sdk v1.0.1`), and honored `X-Vertex-AI-LLM-Shared-Request-Type: priority` tier billing.
+  - Added proactive upstream `interaction.complete` termination when a Live Interactions WebSocket client disconnects unexpectedly (preventing runaway `$0.10/sec` `genie-4` server billing).
+  - Updated the built-in 2026.12 pricing catalog with `genie-4`, `lyria-4`, `gemini-decision-1`, `gemini-decision-2`, `gemini-3.8-flash-lite-tts`, `gemini-4-live-translate`, and split text (`$9/1M`) vs video (`$12/1M`) output pricing for `gemini-omni-1.2-flash`.
+  - Extended 55-day stateful affinity routing to cover `/v1beta/operations/{id}` and `/v1beta/webhooks/{id}`.
+- **Secret Expansion, AST-Preserving Config & Tiered Allowlist**:
+  - Added `${ENV_VAR}` and `file:///path/to/secret` runtime resolution in `config.yaml`, `yaml.Node` AST-preserving WebUI saves (keeping comments and secret placeholders intact), and SHA-256 content-hash debouncing to suppress `fsnotify` self-write reload loops.
+  - Added optional Day-0 `allow_unlisted_models` on AI Studio channels (Vertex AI channels remain strictly allowlisted), per-token `pinned_upstream`, and multi-region Vertex `gcs_buckets: {global, us, eu}` with startup lifecycle probing across all configured buckets.
+- **Standalone MIT Ecosystem Extraction (`GemMux/gemmux-sdk` & `GemMux/gemmux-plugins`)**: Extracted zero-dependency Google wire codecs (`vertexnorm`, `resumable`, `audio`, `live`) into standalone MIT module [`github.com/gemmux/gemmux-sdk v1.0.1`](https://github.com/GemMux/gemmux-sdk) and published the official WASI WASM plugin registry [`GemMux/gemmux-plugins v1.0.0`](https://github.com/GemMux/gemmux-plugins) with deterministic SHA-256 `index.json`.
+- **Optional Distributed Cluster Storage (`storage:` PostgreSQL + Redis Lua)**: Added pure-Go PostgreSQL (`pgx/v5/stdlib`) durable storage support for `usage_logs`, `spend_buckets`, `active_background_deposits`, and `resource_affinity`, paired with an atomic Redis (`go-redis/v9`) Lua script deposit & concurrency gate for multi-replica budget protection while retaining zero-dep SQLite WAL as the default.
 - **OpenTelemetry & Prometheus Observability (`internal/telemetry`)**: Added configurable OTLP HTTP tracing/metrics (`telemetry:`) plus a zero-dependency Prometheus `/metrics` exposition endpoint reporting request totals, latency histograms, Fast-Path hit counts, cumulative prefix cache hit ratio, settled USD, passive 429 rates, and live inflight deposits.
 - **WebUI Community WASM Plugin Marketplace & Remote Pricing Sync**: Added `/api/admin/v1/plugins/{registry,install,toggle,{name}}` with mandatory SHA-256 verification and WebUI 1-click install/toggle/remove, plus periodic & manual remote pricing sync (`POST /api/admin/v1/pricing/sync`) protected by negative/anomalous rate sanity guards.
 - **4-SDK E2E Contract Regression Suite & CI/Release Pipelines**: Added `test/contract/contract_test.go` validating Native GenAI Fast-Path bit-for-bit preservation, background Interactions affinity, OpenAI Chat/Audio, Anthropic Messages streaming, explicit model allowlist, and `/metrics`; added `.github/workflows/{ci,release}.yml` and hardened `scripts/prune-cpa-translator.sh`.
+
+### Changed
+
+- **Container Registry Migrated to Docker Hub**: Switched `.github/workflows/release.yml`, `Dockerfile`, and documentation from GHCR to Docker Hub (`elleryhe/gemmux:latest` by default, configurable via `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, and `vars.DOCKERHUB_REPO`), aligning container working directory to `/app` with `GEMMUX_CONFIG=/app/config.yaml`.
+- **Distribution Scope Alignment**: Removed unpublished package managers (`brew`, `npx`, `uvx`, `winget`) from user-facing documentation and disabled the Homebrew tap block in `.goreleaser.yaml` until official package repositories are published.
 
 ## [0.3.0] - 2026-12-28
 
@@ -23,12 +37,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Official Go WASI Plugin Examples (`plugins/examples/`)**: Shipped `dlp-mask`, `hotwords`, and `billing-webhook` reference plugins targeting `GOOS=wasip1 GOARCH=wasm`.
 - **Embeddable Gateway Engine (`pkg/server`) & Isolated Wails Desktop (`desktop/`)**: Extracted the reusable server runtime shared between headless CLI and the isolated Wails v2 desktop app (`desktop/go.mod`), preserving `CGO_ENABLED=0` for server and Docker builds.
 - **1-Click Local CLI Config Injector (`internal/desktop`)**: Added non-destructive backup, inject, and restore helpers for Claude Code, Codex CLI, and `gemini-api` CLI, exposed via the embedded WebUI **Plugins & CLI** tab.
-- **Multi-Platform Packaging Wrappers**: Added `packaging/npm` (`npx gemmux`), `packaging/pypi` (`uvx gemmux`), `packaging/winget`, Homebrew Tap formula in `.goreleaser.yaml`, and multi-stage `Dockerfile`.
 - **Brand Identity & Bilingual Documentation Suite**: Added geometric vector logos (`assets/logo-light.svg`, `assets/logo-dark.svg`, `assets/favicon.svg`, `assets/org-avatar.png`), synced WebUI branding, bilingual READMEs, `NOTICE`, and standalone VitePress documentation site (`GemMux/gemmux-site`).
 
 ### Changed
 
-- **Licensing Alignment**: Standardized `GemMux/GemMux` under the **Apache License 2.0** while keeping `GemMux/cpa-translator` and future extracted ecosystem packages (`GemMux/gemmux-sdk`, `GemMux/gemmux-plugins`) under **MIT**.
+- **Licensing Alignment**: Standardized `GemMux/GemMux` under the **Apache License 2.0** while keeping `GemMux/cpa-translator` and extracted ecosystem packages (`GemMux/gemmux-sdk`, `GemMux/gemmux-plugins`) under **MIT**.
 
 ## [0.2.0] - 2026-12-28
 

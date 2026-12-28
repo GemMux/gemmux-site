@@ -1,39 +1,44 @@
 ---
 title: "Quick Start"
-description: "Deploy GemMux via Docker, prebuilt zero-CGO binaries, Homebrew, npx, uvx, winget, or compile from source."
+description: "Deploy GemMux in minutes via Docker Hub, prebuilt GitHub Release binaries, or building from source."
 ---
 
 # Quick Start
 
-GemMux ships as a single `CGO_ENABLED=0` binary containing the gateway server, pure-Go SQLite WAL engine, `wazero` WASM runtime, and embedded React 19 console.
+Choose the installation method that best fits your machine or server. Every method runs the exact same self-contained server and built-in Web Console on port `8080`.
 
-## 1. Prepare `config.yaml`
+## Option 1: Docker Hub (Recommended for Servers)
 
-Copy [`config.example.yaml`](https://github.com/GemMux/GemMux/blob/main/config.example.yaml) to `config.yaml` and replace at least two fields:
-- `server.admin_secret` — Administrator password for the embedded WebUI and `/api/admin/v1/*`.
-- `upstreams.aistudio[0].keys[0].api_key` — Your Google AI Studio API key (or enable a Vertex AI channel).
+### 1. Create a starter configuration
 
-## 2. Run with Docker (Recommended)
+Download [`config.example.yaml`](https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml) as `config.yaml`, then add at least one Google AI Studio API key (or Vertex AI Service Account):
 
-### Docker Run
+```bash
+curl -fsSL https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml -o config.yaml
+mkdir -p data plugins
+```
+
+### 2. Run with `docker run`
 
 ```bash
 docker run -d \
   --name gemmux \
   --restart unless-stopped \
   -p 8080:8080 \
-  -v "$(pwd)/config.yaml:/app/config.yaml:ro" \
+  -v "$(pwd)/config.yaml:/app/config.yaml" \
   -v "$(pwd)/data:/app/data" \
   -v "$(pwd)/plugins:/app/plugins" \
-  ghcr.io/gemmux/gemmux:latest
+  elleryhe/gemmux:latest
 ```
 
-### Docker Compose
+### Or use Docker Compose
+
+Save the following as `docker-compose.yml` and run `docker compose up -d`:
 
 ```yaml
 services:
   gemmux:
-    image: ghcr.io/gemmux/gemmux:latest
+    image: elleryhe/gemmux:latest
     container_name: gemmux
     restart: unless-stopped
     ports:
@@ -46,61 +51,61 @@ services:
       TZ: America/Los_Angeles
 ```
 
-::: tip Mount `config.yaml` read-write for WebUI edits
-If you want to edit upstreams, models, or client tokens directly from the embedded WebUI console (which writes atomically and triggers `fsnotify` hot-reload), mount `./config.yaml:/app/config.yaml` without `:ro`.
+::: tip Passing Secrets via Environment Variables
+You do not have to hardcode API keys in `config.yaml`. Put `${GEMINI_AISTUDIO_KEY}` in `config.yaml` and pass `-e GEMINI_AISTUDIO_KEY=...` (or an `env_file` in Docker Compose). See [Basic Configuration](/config/basic#secret-references).
 :::
 
-## 3. Package Managers & Prebuilt Binaries
+## Option 2: Prebuilt Binary (GitHub Releases)
 
-GemMux provides zero-dependency launchers and native packages for macOS, Linux, and Windows:
+GemMux distributes standalone zero-dependency binaries for Linux, macOS, and Windows (`amd64` and `arm64`) on the [GitHub Releases](https://github.com/GemMux/GemMux/releases) page:
+
+1. Download the archive matching your OS and CPU architecture (`linux`, `darwin`, or `windows`).
+2. Extract `gemmux` and `config.example.yaml`.
+3. Copy `config.example.yaml` to `config.yaml` and launch:
 
 ```bash
-# Homebrew (macOS / Linux)
-brew install GemMux/tap/gemmux
-brew services start gemmux
-
-# Node.js launcher (downloads verified release binary automatically)
-npx gemmux --config config.yaml
-
-# Python uvx launcher
-uvx gemmux --config config.yaml
-
-# Windows Winget
-winget install GemMux.GemMux
+cp config.example.yaml config.yaml
+./gemmux --config config.yaml
 ```
 
-## 4. Build from Source
+You can also override the config path or listen port via environment variables:
 
-Requires Go 1.24+ and Bun (or Node.js 22+) for the embedded frontend:
+```bash
+GEMMUX_CONFIG=/etc/gemmux/config.yaml GEMMUX_LISTEN=":8080" ./gemmux
+```
+
+## Option 3: Build from Source
+
+Requires **Go 1.26+** and **Bun** (for the embedded Web Console):
 
 ```bash
 git clone https://github.com/GemMux/GemMux.git
 cd GemMux
 
-# 1. Build embedded React console
+# 1. Build embedded Web Console
 cd web && bun install && bun run build && cd ..
 
-# 2. Build zero-CGO single binary
+# 2. Build standalone binary
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/gemmux ./cmd/gemmux
 
-# 3. Start GemMux
+# 3. Copy starter config and run
 cp config.example.yaml config.yaml
 ./bin/gemmux --config config.yaml
 ```
 
-## 5. Verify & Open Console
+## First-Run Checklist
 
-1. Open `http://127.0.0.1:8080/` in your browser and unlock with `server.admin_secret`.
-2. Send a quick OpenAI-compatible smoke request using your downstream token (`gm-sk-local-dev` in the example config):
+1. **Open the Web Console**: Visit `http://127.0.0.1:8080/` and sign in with `server.admin_secret` (default: `gemmux-change-me` — change this immediately on shared servers).
+2. **Add an Upstream Key**: Go to **Channels** (or edit `config.yaml`) and enter a Google AI Studio key or Vertex AI credentials.
+3. **Verify a Client**: Run a quick smoke test with Google's official [`gemini-api` CLI](/clients/gemini-api-cli):
 
 ```bash
-curl http://127.0.0.1:8080/v1/chat/completions \
-  -H "Authorization: Bearer gm-sk-local-dev" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "gemini-4-neon",
-    "messages": [{"role": "user", "content": "Hello GemMux!"}]
-  }'
+gemini-api configure --server-url http://127.0.0.1:8080 --api-key gm-sk-local-dev
+gemini-api generate --model gemini-4-neon "Say hello from GemMux."
 ```
 
-Next: configure [Desktop & CLI Setup](/guide/desktop-and-cli) or explore every field in [Configuration & Proxy](/guide/configuration).
+## Next Steps
+
+- Review all core settings in [Basic Configuration](/config/basic)
+- Configure Free-to-Paid failover and Vertex AI in [Upstream Providers & Models](/config/upstreams)
+- Connect your tools in [Client Setup](/clients/gemini-api-cli)

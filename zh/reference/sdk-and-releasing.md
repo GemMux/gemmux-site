@@ -1,39 +1,41 @@
 ---
-title: "零依赖 SDK 与发布流程"
-description: "零依赖 Google 原生协议 Go 工具包（gemmux-sdk）、可嵌入 pkg/server、cpa-translator 上游同步与跨平台发布矩阵。"
+title: "零依赖 SDK 与发布流水线"
+description: "零依赖 Go 协议库（gemmux-sdk v1.0.1）、可嵌入 pkg/server、cpa-translator 上游同步以及 Docker Hub + GoReleaser 发布流水线。"
 ---
 
-# 零依赖 SDK 与发布流程
+# 零依赖 SDK 与发布流水线
 
-GemMux 在模块分层上确保外部 Go 项目既可以完整嵌入网关引擎，也可以按需独立复用 Google 原生协议编解码器，而不被 SQLite、`wazero` 或 Wails 依赖拖累。
+GemMux 的模块化设计允许外部 Go 项目按需直接嵌入完整网关（`pkg/server`），或零负担单独导入 Google 原生线缆编解码库（`github.com/gemmux/gemmux-sdk`）。
 
-## 零依赖 Google 原生协议 SDK（[`GemMux/gemmux-sdk`](https://github.com/GemMux/gemmux-sdk)）
+## 零依赖 Google 协议 SDK（[`GemMux/gemmux-sdk`](https://github.com/GemMux/gemmux-sdk)）
 
-四个无状态 Google 原生协议编解码包已独立发布为 **MIT 协议**的 `github.com/gemmux/gemmux-sdk`（`v1.0.0`），保持 **0 外部依赖**（纯 Go 标准库，不含 SQLite、`wazero` 与 Wails）：
+四个无状态 Go 包独立发布于 **MIT 协议** 模块 `github.com/gemmux/gemmux-sdk`（`v1.0.1`），**零任何外部依赖**（纯 Go 标准库，不引入 SQLite、`wazero` 或 Wails）：
 
-| 包名 | 职责 |
+| 包名 | 核心职责 |
 | :--- | :--- |
-| `vertexnorm` | AI Studio ↔ Vertex AI 负载外科手术归一化、区域端点生成（`global` / `us` / 区域）与 `gs://` `mimeType` 注入 |
-| `resumable` | Google Resumable Upload 协议状态机（`X-Goog-Upload-*` 响应头、偏移量校验与 4 KB 魔数 MIME 嗅探） |
-| `audio` | `verbatim` Whisper 请求响应编解码、`srt`/`vtt` 时间轴格式化与 24 kHz PCM → RIFF WAV 实时封装 |
-| `live` | Live Interactions（`WSS /v1beta/interactions/live`）与 `BidiGenerateContent` 握手、用量与 Token 帧编解码 |
+| `vertexnorm` | AI Studio ↔ Vertex AI 报文规范化、区域 URL 构造器（支持 `global` / `us` / `eu` 与 `/v1beta/decisions` 专用的 `aiplatform.{us\|eu}.rep.googleapis.com`）、`RegionForModel`、`IsDecisionV1Model` 与 `gs://` `mimeType` 自动补齐 |
+| `resumable` | Google Resumable Upload 协议状态机（`X-Goog-Upload-*` 响应头、偏移量校验与首块 4 KB 魔数 MIME 验证） |
+| `audio` | Verbatim Whisper 请求/响应编解码器、`srt`/`vtt` 时间轴格式化以及 24 kHz PCM → RIFF WAV 封装器 |
+| `live` | Live Interactions（`WSS /v1beta/interactions/live`）与 `BidiGenerateContent` 握手、用量提取与 `BuildCompleteFrame` 辅助函数 |
 
 在任意 Go 项目中独立引入：
 
 ```bash
-go get github.com/gemmux/gemmux-sdk@v1.0.0
+go get github.com/gemmux/gemmux-sdk@v1.0.1
 ```
 
 ## 可嵌入网关包（`pkg/server`）
 
-第三方 Go 应用与隔离在 `desktop/` 下的 Wails 桌面端均可直接导入 `pkg/server` 启动网关实例，并通过 `pkg/plugin` 注册编译期 Track A 原生插件。
+第三方 Go 服务与隔离式 Wails 桌面壳（`desktop/`）均直接调用 `pkg/server` 复用完整网关生命周期，并通过 `pkg/plugin` 注册编译期 Track A Go 插件。
 
 ## 维护 `GemMux/cpa-translator`
 
-[`GemMux/cpa-translator`](https://github.com/GemMux/cpa-translator)（`MIT`）追踪上游 [`router-for-me/CLIProxyAPI`](https://github.com/router-for-me/CLIProxyAPI)，仅保留 Google（`Gemini` + `Interactions`）协议转换包并附加 `SetExternalPreviousResponseResolver` 粘性解析钩子。后续跟随上游新版本同步时，可直接运行主仓库中的 `scripts/prune-cpa-translator.sh`。
+[`GemMux/cpa-translator`](https://github.com/GemMux/cpa-translator)（`MIT`）紧跟上游 [`router-for-me/CLIProxyAPI`](https://github.com/router-for-me/CLIProxyAPI)，仅保留 Google（`Gemini` + `Interactions`）相关协议转换包及 `SetExternalPreviousResponseResolver` 钩子。向新版本 Rebase 时可直接运行主仓库中的 `scripts/prune-cpa-translator.sh`。
 
-## 跨平台构建与分发矩阵
+## 构建与发布矩阵
 
-通过 `.goreleaser.yaml` 与多阶段 `Dockerfile` 输出可复现的 `CGO_ENABLED=0` 产物：
-- **目标平台**：`linux/amd64`、`linux/arm64`、`darwin/amd64`、`darwin/arm64`、`windows/amd64`、`windows/arm64`
-- **分发渠道**：GitHub Releases（含 `checksums.txt`）、Docker（`ghcr.io/gemmux/gemmux`）、Homebrew Tap（`GemMux/homebrew-tap` + `brew services`）、`npm`（`npx gemmux`）、`PyPI`（`uvx gemmux`）、`winget`（`GemMux.GemMux`）及独立 Wails 桌面包（`desktop/`）。
+`.github/workflows/release.yml`、`.goreleaser.yaml` 与 `Dockerfile` 在推送版本 Tag（`v*`）时自动构建可复现的 `CGO_ENABLED=0` 产制品：
+- **零 CGO 预编译二进制（GitHub Releases）**：覆盖 `linux/amd64`、`linux/arm64`、`darwin/amd64`、`darwin/arm64`、`windows/amd64`、`windows/arm64`，附带 `checksums.txt`。
+- **多架构 Docker 镜像（Docker Hub）**：推送 `linux/amd64` + `linux/arm64` 合并清单至 Docker Hub（默认 `elleryhe/gemmux:latest`，通过 `DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN` 及可选 `vars.DOCKERHUB_REPO` 配置）。
+- **Wails 桌面安装包**：在隔离式 `desktop/go.mod` 中构建 `darwin/universal`、`windows/amd64` 与 `linux/amd64` 安装包。
+- **4-SDK 端到端契约回归测试（`test/contract`）**：CI 全程以 `go test -race ./...` 验证原生 GenAI Fast-Path、后台 Interactions 粘性、OpenAI Chat/Audio、Anthropic 流式响应、显式模型白名单与 `/metrics`。

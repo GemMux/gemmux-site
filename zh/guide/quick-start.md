@@ -1,39 +1,44 @@
 ---
 title: "快速开始"
-description: "通过 Docker、预编译零 CGO 二进制、Homebrew、npx、uvx、winget 或源码快速部署 GemMux。"
+description: "通过 Docker Hub、GitHub Releases 预编译二进制或源码编译快速部署并启动 GemMux。"
 ---
 
 # 快速开始
 
-GemMux 以单个 `CGO_ENABLED=0` 可执行文件交付，内置网关引擎、纯 Go SQLite WAL 账本、`wazero` WASM 插件沙箱与嵌入式 React 19 控制台。
+选择最适合你服务器或本机环境的安装方式。所有方式启动的都是同一套内置浏览器控制台的服务，默认监听 `8080` 端口。
 
-## 1. 准备 `config.yaml`
+## 方式一：Docker Hub（推荐用于服务器部署）
 
-复制主仓库中的 [`config.example.yaml`](https://github.com/GemMux/GemMux/blob/main/config.example.yaml) 为 `config.yaml`，至少修改两处配置：
-- `server.admin_secret` — 控制台与 `/api/admin/v1/*` 管理密钥。
-- `upstreams.aistudio[0].keys[0].api_key` — 你的 Google AI Studio API Key（或启用 Vertex AI 通道）。
+### 1. 准备初始配置文件
 
-## 2. 使用 Docker 部署（推荐）
+下载示例配置 [`config.example.yaml`](https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml) 并保存为 `config.yaml`，填入至少一个 Google AI Studio API Key（或 Vertex AI 凭据）：
 
-### Docker Run
+```bash
+curl -fsSL https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml -o config.yaml
+mkdir -p data plugins
+```
+
+### 2. 使用 `docker run` 启动
 
 ```bash
 docker run -d \
   --name gemmux \
   --restart unless-stopped \
   -p 8080:8080 \
-  -v "$(pwd)/config.yaml:/app/config.yaml:ro" \
+  -v "$(pwd)/config.yaml:/app/config.yaml" \
   -v "$(pwd)/data:/app/data" \
   -v "$(pwd)/plugins:/app/plugins" \
-  ghcr.io/gemmux/gemmux:latest
+  elleryhe/gemmux:latest
 ```
 
-### Docker Compose
+### 或使用 Docker Compose
+
+保存为 `docker-compose.yml` 后执行 `docker compose up -d`：
 
 ```yaml
 services:
   gemmux:
-    image: ghcr.io/gemmux/gemmux:latest
+    image: elleryhe/gemmux:latest
     container_name: gemmux
     restart: unless-stopped
     ports:
@@ -46,39 +51,40 @@ services:
       TZ: America/Los_Angeles
 ```
 
-::: tip 如需在 WebUI 在线编辑配置，请去掉 `:ro`
-GemMux 内嵌控制台支持在线增删上游、白名单模型与下游 Token，并以原子写入触发 `fsnotify` 热重载。如需启用此能力，请将 `./config.yaml:/app/config.yaml` 以可读写方式挂载。
+::: tip 通过环境变量注入密钥
+不必在 `config.yaml` 中硬编码明文 API Key。你可以在配置里写 `${GEMINI_AISTUDIO_KEY}`，再通过 Docker `-e` 或 `env_file` 传入真实密钥。详见 [基础配置 — 密钥占位符](/zh/config/basic#secret-references)。
 :::
 
-## 3. 包管理器与零依赖启动器
+## 方式二：下载预编译二进制（GitHub Releases）
+
+前往 [GitHub Releases](https://github.com/GemMux/GemMux/releases) 下载对应操作系统与 CPU 架构（Linux / macOS / Windows，`amd64` / `arm64`）的无依赖压缩包：
+
+1. 解压得到 `gemmux` 可执行文件与 `config.example.yaml`。
+2. 复制示例配置并启动：
 
 ```bash
-# Homebrew（macOS / Linux，支持 brew services 后台守护）
-brew install GemMux/tap/gemmux
-brew services start gemmux
-
-# Node.js 零依赖启动器（自动下载校验对应平台二进制）
-npx gemmux --config config.yaml
-
-# Python uvx 启动器
-uvx gemmux --config config.yaml
-
-# Windows Winget
-winget install GemMux.GemMux
+cp config.example.yaml config.yaml
+./gemmux --config config.yaml
 ```
 
-## 4. 从源码编译
+也可通过环境变量覆盖配置文件路径与监听端口：
 
-需准备 Go 1.24+ 与 Bun（或 Node.js 22+）构建内嵌前端：
+```bash
+GEMMUX_CONFIG=/etc/gemmux/config.yaml GEMMUX_LISTEN=":8080" ./gemmux
+```
+
+## 方式三：从源码编译
+
+需要本机安装 **Go 1.26+** 与 **Bun**（用于构建嵌入式 Web 控制台）：
 
 ```bash
 git clone https://github.com/GemMux/GemMux.git
 cd GemMux
 
-# 1. 构建嵌入式 React 控制台
+# 1. 构建嵌入式 Web 控制台
 cd web && bun install && bun run build && cd ..
 
-# 2. 编译零 CGO 单二进制
+# 2. 编译零 CGO 独立二进制
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/gemmux ./cmd/gemmux
 
 # 3. 复制配置并启动
@@ -86,19 +92,19 @@ cp config.example.yaml config.yaml
 ./bin/gemmux --config config.yaml
 ```
 
-## 5. 验证启动并进入控制台
+## 首次启动检查清单
 
-1. 浏览器打开 `http://127.0.0.1:8080/`，输入 `server.admin_secret` 解锁控制台。
-2. 使用示例配置中的下游密钥 `gm-sk-local-dev` 发起一次 OpenAI 兼容冒烟请求：
+1. **登录 Web 控制台**：浏览器打开 `http://127.0.0.1:8080/`，使用 `config.yaml` 中的 `server.admin_secret` 登录（默认 `gemmux-change-me`，公网/团队部署请务必立即修改）。
+2. **添加上游凭据**：在控制台 **Channels** 页面（或直接编辑 `config.yaml`）填入你的 AI Studio API Key 或 Vertex AI Service Account。
+3. **验证客户端连通性**：用 Google 官方 [`gemini-api` CLI](/zh/clients/gemini-api-cli) 做一次快速测试：
 
 ```bash
-curl http://127.0.0.1:8080/v1/chat/completions \
-  -H "Authorization: Bearer gm-sk-local-dev" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "gemini-4-neon",
-    "messages": [{"role": "user", "content": "你好 GemMux！"}]
-  }'
+gemini-api configure --server-url http://127.0.0.1:8080 --api-key gm-sk-local-dev
+gemini-api generate --model gemini-4-neon "你好，请确认 GemMux 连通正常。"
 ```
 
-下一步：查看 [桌面端与 CLI 一键配置](/zh/guide/desktop-and-cli) 或查阅完整的 [配置文件与代理](/zh/guide/configuration)。
+## 下一步
+
+- 熟悉核心参数与代理配置：[基础配置](/zh/config/basic)
+- 配置免费/付费分级池与 Vertex AI：[上游渠道与模型](/zh/config/upstreams)
+- 按工具接入你的开发环境：[客户端接入](/zh/clients/gemini-api-cli)
