@@ -5,6 +5,16 @@ All notable changes to **GemMux** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-28
+
+### Added
+
+- **Standalone MIT Ecosystem Extraction (`GemMux/gemmux-sdk` & `GemMux/gemmux-plugins`)**: Extracted the zero-dependency Google wire codec packages (`vertexnorm`, `resumable`, `audio`, `live`) into standalone MIT module [`github.com/gemmux/gemmux-sdk v1.0.0`](https://github.com/GemMux/gemmux-sdk) and published the official WASI WASM plugin registry [`GemMux/gemmux-plugins v1.0.0`](https://github.com/GemMux/gemmux-plugins) with deterministic SHA-256 `index.json`.
+- **Optional Distributed Cluster Storage (`storage:` PostgreSQL + Redis Lua)**: Added pure-Go PostgreSQL (`pgx/v5/stdlib`) durable storage support for `usage_logs`, `spend_buckets`, `active_background_deposits`, and `resource_affinity`, paired with an atomic Redis (`go-redis/v9`) Lua script deposit & concurrency gate (`internal/ledger/redis_gate.go`) for multi-replica budget protection while retaining zero-dep SQLite WAL as the default.
+- **OpenTelemetry & Prometheus Observability (`internal/telemetry`)**: Added configurable OTLP HTTP tracing/metrics (`telemetry:`) plus a zero-dependency Prometheus `/metrics` exposition endpoint reporting request totals, latency histograms, Fast-Path hit counts, cumulative prefix cache hit ratio, settled USD, passive 429 rates, and live inflight deposits.
+- **WebUI Community WASM Plugin Marketplace & Remote Pricing Sync**: Added `/api/admin/v1/plugins/{registry,install,toggle,{name}}` with mandatory SHA-256 verification and WebUI 1-click install/toggle/remove, plus periodic & manual remote pricing sync (`POST /api/admin/v1/pricing/sync`) protected by negative/anomalous rate sanity guards.
+- **4-SDK E2E Contract Regression Suite & CI/Release Pipelines**: Added `test/contract/contract_test.go` validating Native GenAI Fast-Path bit-for-bit preservation, background Interactions affinity, OpenAI Chat/Audio, Anthropic Messages streaming, explicit model allowlist, and `/metrics`; added `.github/workflows/{ci,release}.yml` and hardened `scripts/prune-cpa-translator.sh`.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

@@ -29,9 +29,9 @@ Drop compiled `.wasm` modules (with optional `<name>.json` sidecar manifests) in
 - **Binary Stream Bypass**: Binary file streams and Live PCM WebSocket frames **never** enter WASM guests, eliminating memory bloat and audio jitter.
 - **Explicit Allowlisted Outbound HTTP**: Guests have zero direct socket access. Outbound HTTP is only permitted via the host import `env.gemmux_http_call`, strictly checked against the plugin's declared `allowed_hosts` list in its sidecar manifest.
 
-### Official WASI Go Example Plugins
+### Official WASI Go Plugins & 1-Click Registry
 
-Three reference plugins ship under [`plugins/examples/`](https://github.com/GemMux/GemMux/tree/main/plugins/examples) in the main repository (and upcoming community plugins will live in the MIT-licensed `GemMux/gemmux-plugins` registry in `v1.0`):
+Official plugins are published in the MIT-licensed registry [`GemMux/gemmux-plugins`](https://github.com/GemMux/gemmux-plugins) (`index.json`) with deterministic SHA-256 digests and mirrored as local examples under [`plugins/examples/`](https://github.com/GemMux/GemMux/tree/main/plugins/examples). Use **Plugins & CLI → Community WASM Plugin Registry** in the embedded WebUI to browse `index.json`, verify SHA-256 checksums automatically, and 1-click install, toggle, or uninstall plugins without restarting GemMux:
 
 | Example | Hook | Purpose |
 | :--- | :--- | :--- |

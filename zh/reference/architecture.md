@@ -15,8 +15,8 @@ GemMux 采用高内聚、零 CGO 的模块化 Go 架构，清晰隔离无状态�
 | [`GemMux/cpa-translator`](https://github.com/GemMux/cpa-translator) | `MIT` | 自 `CLIProxyAPI` 裁剪的纯 Google 协议转换分支（`OpenAI Chat/Responses <-> Gemini/Interactions`、`Anthropic Messages <-> Gemini`）及外部粘性解析钩子 |
 | [`GemMux/gemmux-site`](https://github.com/GemMux/gemmux-site) | `Apache-2.0` | 独立双语 VitePress 配置与架构文档站，纯 Cloudflare Workers Static Assets 托管（0 Worker 函数） |
 | [`GemMux/.github`](https://github.com/GemMux/.github) | `Apache-2.0` | 组织主页与全组织自动继承的社区规范文件（`SHA-256` Git 对象格式） |
-| `GemMux/gemmux-sdk` *（规划中 — v1.0）* | `MIT` | 即将从 `GemMux/sdk/` 独立拆出的零依赖 Google 原生协议 Go 编解码库（`vertexnorm`、`resumable`、`audio`、`live`） |
-| `GemMux/gemmux-plugins` *（规划中 — v1.0）* | `MIT` | 官方与社区 `.wasm` 插件仓库及带 SHA-256 校验的插件索引 |
+| [`GemMux/gemmux-sdk`](https://github.com/GemMux/gemmux-sdk) | `MIT` | 独立零依赖 Google 原生协议 Go 编解码库（`vertexnorm`、`resumable`、`audio`、`live`，`v1.0.0`） |
+| [`GemMux/gemmux-plugins`](https://github.com/GemMux/gemmux-plugins) | `MIT` | 官方与社区 `.wasm` 插件仓库及带 SHA-256 校验的 `index.json`（`v1.0.0`） |
 
 ## 内部包依赖拓扑
 

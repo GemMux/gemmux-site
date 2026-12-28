@@ -15,8 +15,8 @@ GemMux is engineered as a modular, zero-CGO Go gateway with a clean split betwee
 | [`GemMux/cpa-translator`](https://github.com/GemMux/cpa-translator) | `MIT` | Pruned Google-only translator fork of `CLIProxyAPI` (`OpenAI Chat/Responses <-> Gemini/Interactions`, `Anthropic Messages <-> Gemini`) + `SetExternalPreviousResponseResolver` hook |
 | [`GemMux/gemmux-site`](https://github.com/GemMux/gemmux-site) | `Apache-2.0` | Standalone bilingual VitePress docs hosted on Cloudflare Workers Static Assets (0 Worker functions) |
 | [`GemMux/.github`](https://github.com/GemMux/.github) | `Apache-2.0` | Organization profile and inherited community health files (`SHA-256` Git repo) |
-| `GemMux/gemmux-sdk` *(Planned — v1.0)* | `MIT` | Extracted zero-dependency Google native wire codecs (`vertexnorm`, `resumable`, `audio`, `live`), currently incubated under `GemMux/sdk/` |
-| `GemMux/gemmux-plugins` *(Planned — v1.0)* | `MIT` | Official & community `.wasm` plugin registry with SHA-256 verified manifests |
+| [`GemMux/gemmux-sdk`](https://github.com/GemMux/gemmux-sdk) | `MIT` | Standalone zero-dependency Google native wire codecs (`vertexnorm`, `resumable`, `audio`, `live`) (`v1.0.0`) |
+| [`GemMux/gemmux-plugins`](https://github.com/GemMux/gemmux-plugins) | `MIT` | Official & community `.wasm` plugin registry with SHA-256 verified `index.json` (`v1.0.0`) |
 
 ## Internal Package Topology
 

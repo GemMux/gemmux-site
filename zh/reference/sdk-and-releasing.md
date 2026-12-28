@@ -7,20 +7,22 @@ description: "零依赖 Google 原生协议 Go 工具包（gemmux-sdk）、可�
 
 GemMux 在模块分层上确保外部 Go 项目既可以完整嵌入网关引擎，也可以按需独立复用 Google 原生协议编解码器，而不被 SQLite、`wazero` 或 Wails 依赖拖累。
 
-## 零依赖 Google 原生协议 SDK（`sdk/` → v1.0 独立为 `GemMux/gemmux-sdk`）
+## 零依赖 Google 原生协议 SDK（[`GemMux/gemmux-sdk`](https://github.com/GemMux/gemmux-sdk)）
 
-当前位于主仓库 `sdk/` 下的四个无状态包仅依赖 Go 标准库（**0 外部依赖**）：
+四个无状态 Google 原生协议编解码包已独立发布为 **MIT 协议**的 `github.com/gemmux/gemmux-sdk`（`v1.0.0`），保持 **0 外部依赖**（纯 Go 标准库，不含 SQLite、`wazero` 与 Wails）：
 
 | 包名 | 职责 |
 | :--- | :--- |
-| `sdk/vertexnorm` | AI Studio ↔ Vertex AI 负载外科手术归一化、区域端点生成（`global` / `us` / 区域）与 `gs://` `mimeType` 注入 |
-| `sdk/resumable` | Google Resumable Upload 协议状态机（`X-Goog-Upload-*` 响应头、偏移量校验与 4 KB 魔数 MIME 嗅探） |
-| `sdk/audio` | `verbatim` Whisper 请求响应编解码、`srt`/`vtt` 时间轴格式化与 24 kHz PCM → RIFF WAV 实时封装 |
-| `sdk/live` | Live Interactions（`WSS /v1beta/interactions/live`）与 `BidiGenerateContent` 握手、用量与 Token 帧编解码 |
+| `vertexnorm` | AI Studio ↔ Vertex AI 负载外科手术归一化、区域端点生成（`global` / `us` / 区域）与 `gs://` `mimeType` 注入 |
+| `resumable` | Google Resumable Upload 协议状态机（`X-Goog-Upload-*` 响应头、偏移量校验与 4 KB 魔数 MIME 嗅探） |
+| `audio` | `verbatim` Whisper 请求响应编解码、`srt`/`vtt` 时间轴格式化与 24 kHz PCM → RIFF WAV 实时封装 |
+| `live` | Live Interactions（`WSS /v1beta/interactions/live`）与 `BidiGenerateContent` 握手、用量与 Token 帧编解码 |
 
-::: info 计划于 `v1.0` 拆出独立 MIT 仓库
-在 `v1.0` 阶段，这四个零依赖包将整体迁出至独立 **MIT 协议**仓库 **`GemMux/gemmux-sdk`**（`github.com/gemmux/gemmux-sdk`），主仓库 `GemMux/GemMux` 通过标准 Go Module 依赖引用。
-:::
+在任意 Go 项目中独立引入：
+
+```bash
+go get github.com/gemmux/gemmux-sdk@v1.0.0
+```
 
 ## 可嵌入网关包（`pkg/server`）
 

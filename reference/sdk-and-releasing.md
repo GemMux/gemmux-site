@@ -7,20 +7,22 @@ description: "Zero-dependency Go protocol packages (gemmux-sdk), embeddable pkg/
 
 GemMux is structured so downstream Go projects can embed the full gateway or import stateless Google wire codecs independently without inheriting heavyweight dependencies.
 
-## Zero-Dependency Google Protocol SDK (`sdk/` → `GemMux/gemmux-sdk` in v1.0)
+## Zero-Dependency Google Protocol SDK ([`GemMux/gemmux-sdk`](https://github.com/GemMux/gemmux-sdk))
 
-Four stateless Go packages currently live under `sdk/` with **zero external dependencies** (pure Go standard library only—no SQLite, no `wazero`, no Wails):
+Four stateless Go packages live in the standalone **MIT-licensed** module `github.com/gemmux/gemmux-sdk` (`v1.0.0`) with **zero external dependencies** (pure Go standard library only—no SQLite, no `wazero`, no Wails):
 
 | Package | Responsibility |
 | :--- | :--- |
-| `sdk/vertexnorm` | AI Studio ↔ Vertex AI payload normalization, regional endpoint builder (`global` / `us` / regional), and `gs://` `mimeType` injection |
-| `sdk/resumable` | Google Resumable Upload protocol state machine (`X-Goog-Upload-*` headers, offset tracking, 4 KB magic-byte MIME verifier) |
-| `sdk/audio` | Verbatim Whisper request/response codecs, `srt`/`vtt` timestamp formatters, and 24 kHz PCM → RIFF WAV header encoder |
-| `sdk/live` | Live Interactions (`WSS /v1beta/interactions/live`) & `BidiGenerateContent` setup/usage/token frame helpers |
+| `vertexnorm` | AI Studio ↔ Vertex AI payload normalization, regional endpoint builder (`global` / `us` / regional), and `gs://` `mimeType` injection |
+| `resumable` | Google Resumable Upload protocol state machine (`X-Goog-Upload-*` headers, offset tracking, 4 KB magic-byte MIME verifier) |
+| `audio` | Verbatim Whisper request/response codecs, `srt`/`vtt` timestamp formatters, and 24 kHz PCM → RIFF WAV header encoder |
+| `live` | Live Interactions (`WSS /v1beta/interactions/live`) & `BidiGenerateContent` setup/usage/token frame helpers |
 
-::: info Planned `v1.0` Standalone MIT Extraction
-During `v1.0`, these four zero-dependency packages are scheduled to migrate into the standalone **MIT-licensed** repository **`GemMux/gemmux-sdk`** (`github.com/gemmux/gemmux-sdk`), while `GemMux/GemMux` imports it as a clean module dependency.
-:::
+Install independently in any Go project:
+
+```bash
+go get github.com/gemmux/gemmux-sdk@v1.0.0
+```
 
 ## Embeddable Gateway Package (`pkg/server`)
 

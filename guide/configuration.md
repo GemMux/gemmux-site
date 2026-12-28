@@ -66,9 +66,27 @@ upstreams:
 Vertex AI regional routing (`global`, `us`, `us-central1`, `europe-west4`), GCS Storage APIs, and Google OAuth2 token exchanges rely on verified official `googleapis.com` domains. In restricted networks, configure `proxy_url` on the Vertex channel so every sub-transport tunnels reliably through the same SOCKS5/HTTP(S) proxy.
 :::
 
-## Files, Live & Plugin Sections
+## Storage, Telemetry, Files, Live & Plugin Sections
 
 ```yaml
+# Optional distributed cluster storage (zero-dep SQLite WAL is the default)
+storage:
+  driver: "sqlite"                  # sqlite | postgres
+  postgres_dsn: ""                  # e.g. postgres://user:pass@localhost:5432/gemmux?sslmode=disable
+  redis_url: ""                     # e.g. redis://127.0.0.1:6379/0 (Lua atomic deposit gate)
+  redis_key_prefix: "gemmux:"
+  redis_lease_ttl_sec: 900
+
+# Optional OpenTelemetry tracing/metrics & Prometheus /metrics scrape endpoint
+telemetry:
+  enabled: false
+  service_name: "gemmux"
+  otlp_endpoint: ""                 # e.g. http://127.0.0.1:4318
+  insecure: true
+  sample_ratio: 1.0
+  prometheus_enabled: true
+  prometheus_path: "/metrics"
+
 files:
   temp_dir: "./data/files"
   max_local_bytes: 21474836480      # 20 GiB local cache (85% LRU watermark)
@@ -87,6 +105,7 @@ live:
 
 plugins:
   dir: "./plugins"
+  registry_url: "https://raw.githubusercontent.com/GemMux/gemmux-plugins/main/index.json"
   timeout_ms: 500
   max_memory_pages: 256             # 16 MiB linear memory cap (256 × 64 KiB)
   entries: []                       # Auto-discovers *.wasm + <name>.json sidecar

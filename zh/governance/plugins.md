@@ -29,9 +29,9 @@ GemMux 提供**双轨插件体系**，兼顾零开销 Go 原生深度定制与�
 - **二进制流强制旁路**：Files 二进制流与 Live PCM WebSocket 帧绝不穿透 WASM 边界，避免内存拷贝与实时音频抖动。
 - **显式主机白名单出网**：WASM 沙箱无原始 Socket 权限；如需外发 HTTP 请求，只能调用宿主注入的 `env.gemmux_http_call`，且目标域名必须精确匹配清单中声明的 `allowed_hosts`。
 
-### 官方 Go WASI 示例插件
+### 官方 WASI Go 插件与一键 SHA-256 市场
 
-主仓库 [`plugins/examples/`](https://github.com/GemMux/GemMux/tree/main/plugins/examples) 内置三个官方 WASI 参考插件（`v1.0` 起将同步在独立 MIT 仓库 `GemMux/gemmux-plugins` 维护社区插件市场索引）：
+官方插件已发布于独立 MIT 协议注册表 [`GemMux/gemmux-plugins`](https://github.com/GemMux/gemmux-plugins)（`index.json` 附带确定性 SHA-256 校验值），并在主仓库 [`plugins/examples/`](https://github.com/GemMux/GemMux/tree/main/plugins/examples) 同步提供本地参考示例。在嵌入式 WebUI 控制台进入 **Plugins & CLI → Community WASM Plugin Registry**，即可一键拉取索引、严格校验 SHA-256 安装、启停或卸载插件，全程零重启：
 
 | 示例插件 | 挂载钩子 | 典型用途 |
 | :--- | :--- | :--- |

@@ -66,9 +66,27 @@ upstreams:
 Vertex AI 的多区域调度（`global`、`us`、`us-central1` 等）、GCS 存储 REST 接口与 Google OAuth2 令牌交换强依赖官方 `googleapis.com` 域名体系。在受限网络环境中，请直接为 Vertex 通道配置 `proxy_url`，GemMux 会将所有子链路统一通过该代理隧道转发。
 :::
 
-## Files、Live 与插件配置项
+## 分布式存储、可观测性、Files、Live 与插件配置项
 
 ```yaml
+# 可选多副本集群存储（默认零依赖本地 SQLite WAL）
+storage:
+  driver: "sqlite"                  # sqlite | postgres
+  postgres_dsn: ""                  # 例：postgres://user:pass@localhost:5432/gemmux?sslmode=disable
+  redis_url: ""                     # 例：redis://127.0.0.1:6379/0（Redis Lua 原子并发押金闸门）
+  redis_key_prefix: "gemmux:"
+  redis_lease_ttl_sec: 900
+
+# 可选 OpenTelemetry 链路/指标与 Prometheus /metrics 抓取端点
+telemetry:
+  enabled: false
+  service_name: "gemmux"
+  otlp_endpoint: ""                 # 例：http://127.0.0.1:4318
+  insecure: true
+  sample_ratio: 1.0
+  prometheus_enabled: true
+  prometheus_path: "/metrics"
+
 files:
   temp_dir: "./data/files"
   max_local_bytes: 21474836480      # 本地暂存 20 GiB 上限（85% 水位 LRU 淘汰已上推文件）
@@ -87,6 +105,7 @@ live:
 
 plugins:
   dir: "./plugins"
+  registry_url: "https://raw.githubusercontent.com/GemMux/gemmux-plugins/main/index.json"
   timeout_ms: 500
   max_memory_pages: 256             # 16 MiB 线性内存沙箱上限（256 × 64 KiB）
   entries: []                       # 自动发现 *.wasm 及可选 <name>.json 清单
