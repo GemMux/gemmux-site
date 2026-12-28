@@ -1,0 +1,15 @@
+packages:
+  - .
+
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+overrides:
+  vite: ^6.4.6
+  dompurify: ^3.5.0
+  katex: ^0.19.0

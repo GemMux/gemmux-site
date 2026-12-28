@@ -1,0 +1,19 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:project.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version-:project.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://*.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://*.pages.dev/*
+  X-Robots-Tag: noindex, nofollow

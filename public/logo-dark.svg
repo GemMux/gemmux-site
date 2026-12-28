@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="gm-prism-top-d" x1="36" y1="22" x2="120" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="gm-prism-bottom-d" x1="36" y1="64" x2="120" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <!-- Multiplexed protocol input rails -->
+  <path d="M16 34H34L54 54" stroke="#94A3B8" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 64H48" stroke="#F8FAFC" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M16 94H34L54 74" stroke="#94A3B8" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Protocol input endpoint nodes -->
+  <circle cx="16" cy="34" r="6" fill="#60A5FA"/>
+  <circle cx="16" cy="64" r="6" fill="#22D3EE"/>
+  <circle cx="16" cy="94" r="6" fill="#60A5FA"/>
+  <!-- Faceted Gem prism -->
+  <path d="M78 22L120 64L36 64Z" fill="url(#gm-prism-top-d)"/>
+  <path d="M36 64L120 64L78 106Z" fill="url(#gm-prism-bottom-d)"/>
+  <path d="M78 22L120 64L78 106L36 64Z" stroke="#E0F2FE" stroke-opacity="0.28" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Luminous 4-point Gemini spark core -->
+  <path d="M78 41Q78 64 101 64Q78 64 78 87Q78 64 55 64Q78 64 78 41Z" fill="#FFFFFF"/>
+</svg>
