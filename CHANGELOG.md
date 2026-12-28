@@ -30,6 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Container Registry Migrated to Docker Hub**: Switched `.github/workflows/release.yml`, `Dockerfile`, and documentation from GHCR to Docker Hub (`elleryhe/gemmux:latest` by default, configurable via `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, and `vars.DOCKERHUB_REPO`), updated Docker base images to `golang:1.27-alpine` and `alpine:3.25` with QEMU multi-arch support and build-time version ldflags, and aligned container working directory to `/app` with `GEMMUX_CONFIG=/app/config.yaml`.
 - **Distribution & Desktop Alignment**: Removed unpublished package managers (`brew`, `npx`, `uvx`, `winget`) from user-facing documentation and disabled the Homebrew tap block in `.goreleaser.yaml`; locked `desktop/go.mod` & `desktop/go.sum`, aligned all package/desktop metadata to `0.4.0`, and enabled `webkit2_41` for Ubuntu 24.04 Wails desktop builds.
 
+### Fixed
+
+- **Wails Desktop Multi-Platform Release Build**: Passed `-skipbindings` to `wails build` (preventing Wails' bindings generator from failing on `//go:build desktop` across Linux, macOS, and Windows), aligned `desktop/go.mod` and CI Wails CLI to `v2.17.5`, preserved macOS `.app` symlinks via `zip -rqy`, and bundled `desktop/build/appicon.png` with the official GemMux brand icon.
+- **CI/CD & Dependabot Hygiene**: Switched `/web` Dependabot ecosystem from `npm` to `bun` (`web/bun.lock`), upgraded all GitHub Actions in `ci.yml` and `release.yml` to Node 24 native major versions (`checkout@v7`, `setup-go@v7`, `upload-artifact@v7`, `download-artifact@v8`, `docker/*`, `action-gh-release@v3`), and normalized the PR `#3` commit-title typo (`v0.3.2`) cleanly into the canonical `v0.4.0` release.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
