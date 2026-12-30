@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: VitePress Build & Static Assets Check
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static VitePress site & verify generated assets
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://gemmux.ellery.me' }}
+        run: |
+          pnpm run build
+          test -s .vitepress/dist/llms.txt
+          test -s .vitepress/dist/llms-full.txt
+          test -s .vitepress/dist/feed.xml
+          test -s .vitepress/dist/atom.xml
+          test -s .vitepress/dist/_headers
+          test -s .vitepress/dist/404.html
