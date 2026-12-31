@@ -162,11 +162,25 @@ export default withMermaid(
     sitemap: {
       hostname: SITE_ORIGIN,
       transformItems(items) {
-        return items.filter(
-          (item) =>
-            !item.url.endsWith("/404") &&
-            !item.url.endsWith("/404.html"),
-        );
+        return items
+          .filter((item) => !/(?:^|\/)404(?:\.html)?$/.test(item.url))
+          .map((item) => {
+            if (
+              !item.links?.length ||
+              item.links.some((link) => link.lang === "x-default")
+            ) {
+              return item;
+            }
+            const enLink =
+              item.links.find((link) => link.lang === "en-US") ?? item.links[0];
+            if (enLink === undefined) {
+              return item;
+            }
+            return {
+              ...item,
+              links: [...item.links, { lang: "x-default", url: enLink.url }],
+            };
+          });
       },
     },
     head: [
