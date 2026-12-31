@@ -11,10 +11,10 @@ Google's Paid Tier retains server-side interaction and resource state for up to 
 
 ```mermaid
 flowchart LR
-    Req["Incoming Stateful Request"] --> LRU["Sharded Memory-LRU (Read Path: 0 DB Block)"]
-    LRU -- "Miss" --> DB[("SQLite WAL / PostgreSQL resource_affinity")]
-    Create["New Resource ID"] -- "Sync Commit (background: true)" --> DB
-    Create -- "Async Batch Channel (Interactive)" --> DB
+    Req["Incoming Stateful<br/>Request"] --> LRU["Sharded Memory-LRU<br/>(Read Path: 0 DB Block)"]
+    LRU -- "Miss" --> DB[("SQLite WAL / PostgreSQL<br/>resource_affinity")]
+    Create["New Resource ID"] -- "Sync Commit<br/>(background: true)" --> DB
+    Create -- "Async Batch Channel<br/>(Interactive)" --> DB
     Create --> LRU
 ```
 

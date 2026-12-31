@@ -22,21 +22,40 @@ GemMux is engineered as a modular, zero-CGO Go gateway with a clean split betwee
 
 ```mermaid
 flowchart TB
-    CLI["cmd/gemmux (Headless Zero-CGO)"] --> SRV["pkg/server (Embeddable Runtime)"]
-    WLS["desktop/ (Isolated Wails v2 Module)"] --> SRV
-    SRV --> GW["internal/gateway (HTTP Mux + Fast-Path + Dual-Mode)"]
-    SRV --> ADM["internal/admin (/api/admin/v1 + Embedded WebUI)"]
-    SRV --> TEL["internal/telemetry (OTLP + Prometheus /metrics)"]
-    GW --> OVR["internal/override (Byte-Splice + JSONPath)"]
-    GW --> TR["internal/translator (cpa-translator)"]
-    GW --> AUD["internal/audio (Verbatim Lock)"]
-    GW --> FIL["internal/files (Store-and-Forward + GCS)"]
-    GW --> LIV["internal/live (Dual-Gen WSS + WebRTC Watchdog)"]
-    GW --> WH["internal/wasmhost (wazero Sandbox + Registry)"]
-    GW --> SCH["internal/scheduler (Passive 429 + Family Pin)"]
-    GW --> AFF["internal/affinity (Sharded LRU + SQLite/PG)"]
-    GW --> LED["internal/ledger (Deposits + SQLite/PG + Redis Lua)"]
-    SCH --> UP["internal/upstream (AI Studio + Vertex + SOCKS5/HTTP Proxy)"]
+    CLI["cmd/gemmux<br/>Headless Zero-CGO"] --> SRV["pkg/server<br/>Embeddable Runtime"]
+    WLS["desktop/<br/>Isolated Wails v2"] --> SRV
+    SRV --> ADM["internal/admin<br/>/api/admin/v1 + WebUI"]
+    SRV --> GW["internal/gateway<br/>HTTP Mux + Fast-Path"]
+    SRV --> TEL["internal/telemetry<br/>OTLP + Prometheus"]
+
+    subgraph DP["Data Plane & Media"]
+        direction TB
+        AUD["internal/audio<br/>Verbatim Lock"]
+        FIL["internal/files<br/>Store-and-Forward<br/>+ GCS"]
+        LIV["internal/live<br/>Dual-Gen WSS<br/>+ WebRTC"]
+        AUD ~~~ FIL ~~~ LIV
+    end
+
+    subgraph PR["Plugins & Routing"]
+        direction TB
+        OVR["internal/override<br/>Byte-Splice<br/>+ JSONPath"]
+        TR["internal/translator<br/>cpa-translator"]
+        WH["internal/wasmhost<br/>wazero + Registry"]
+        SCH["internal/scheduler<br/>Passive 429<br/>+ Family Pin"]
+        OVR ~~~ TR ~~~ WH ~~~ SCH
+    end
+
+    subgraph SG["State & Governance"]
+        direction TB
+        AFF["internal/affinity<br/>Sharded LRU<br/>+ SQLite/PG"]
+        LED["internal/ledger<br/>Deposits + SQLite/PG<br/>+ Redis Lua"]
+        AFF ~~~ LED
+    end
+
+    GW --> DP
+    GW --> PR
+    GW --> SG
+    SCH --> UP["internal/upstream<br/>AI Studio + Vertex + Proxy"]
 ```
 
 ## Non-Negotiable Architectural Invariants
