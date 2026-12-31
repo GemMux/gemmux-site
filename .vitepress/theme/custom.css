@@ -65,3 +65,97 @@ input:focus-visible,
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
 }
+
+.mermaid {
+  margin: 1.5rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background-color: var(--vp-c-bg-elv);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.mermaid svg {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+  max-width: 100%;
+}
+
+.vp-doc .mermaid p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+@media (max-width: 768px) {
+  .mermaid {
+    padding: 0.625rem;
+  }
+
+  .mermaid svg {
+    min-width: 620px;
+    max-width: none;
+  }
+}
+
+.dark .mermaid {
+  background-color: var(--vp-c-bg-alt);
+}
+
+.dark .mermaid svg .node rect,
+.dark .mermaid svg .node circle,
+.dark .mermaid svg .node ellipse,
+.dark .mermaid svg .node polygon,
+.dark .mermaid svg .node path {
+  fill: var(--vp-c-bg-elv) !important;
+  stroke: #60a5fa !important;
+}
+
+.dark .mermaid svg .node .label,
+.dark .mermaid svg .nodeLabel,
+.dark .mermaid svg .nodeLabel p,
+.dark .mermaid svg .nodeLabel span,
+.dark .mermaid svg .node text {
+  color: #f1f5f9 !important;
+  fill: #f1f5f9 !important;
+}
+
+.dark .mermaid svg .cluster rect {
+  fill: var(--vp-c-bg-soft) !important;
+  stroke: #334155 !important;
+}
+
+.dark .mermaid svg .cluster-label,
+.dark .mermaid svg .cluster-label p,
+.dark .mermaid svg .cluster-label span,
+.dark .mermaid svg .cluster-label text {
+  color: #cbd5e1 !important;
+  fill: #cbd5e1 !important;
+}
+
+.dark .mermaid svg .flowchart-link,
+.dark .mermaid svg .edgePath .path {
+  stroke: #94a3b8 !important;
+}
+
+.dark .mermaid svg .marker,
+.dark .mermaid svg marker path {
+  fill: #94a3b8 !important;
+  stroke: #94a3b8 !important;
+}
+
+.dark .mermaid svg .edgeLabel,
+.dark .mermaid svg .edgeLabel p,
+.dark .mermaid svg .edgeLabel span,
+.dark .mermaid svg .edgeLabel .labelBkg {
+  background-color: var(--vp-c-bg-alt) !important;
+  color: #e2e8f0 !important;
+  fill: #e2e8f0 !important;
+}
+
+.dark .mermaid svg .edgeLabel rect {
+  fill: var(--vp-c-bg-alt) !important;
+  opacity: 1 !important;
+}

@@ -11,10 +11,10 @@ Google Paid Tier 的服务端上下文与任务状态最长保留 **55 天**，�
 
 ```mermaid
 flowchart LR
-    Req["有状态轮询/续聊请求"] --> LRU["分片内存 LRU（读路径 0 DB 阻塞）"]
-    LRU -- "未命中" --> DB[("SQLite WAL / PostgreSQL resource_affinity")]
-    Create["新资源 ID 创建"] -- "同步落盘 (background: true)" --> DB
-    Create -- "异步批量通道 (常规交互)" --> DB
+    Req["有状态轮询/<br/>续聊请求"] --> LRU["分片内存 LRU<br/>（读路径 0 DB 阻塞）"]
+    LRU -- "未命中" --> DB[("SQLite WAL / PostgreSQL<br/>resource_affinity")]
+    Create["新资源 ID 创建"] -- "同步落盘<br/>(background: true)" --> DB
+    Create -- "异步批量通道<br/>(常规交互)" --> DB
     Create --> LRU
 ```
 

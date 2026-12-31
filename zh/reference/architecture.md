@@ -22,21 +22,40 @@ GemMux 采用模块化、零 CGO 的 Go 架构，将无状态高速转发数据�
 
 ```mermaid
 flowchart TB
-    CLI["cmd/gemmux (无头零 CGO 入口)"] --> SRV["pkg/server (可嵌入服务端)"]
-    WLS["desktop/ (隔离式 Wails v2 模块)"] --> SRV
-    SRV --> GW["internal/gateway (HTTP Mux + Fast-Path + 双模)"]
-    SRV --> ADM["internal/admin (/api/admin/v1 + 内嵌 WebUI)"]
-    SRV --> TEL["internal/telemetry (OTLP + Prometheus /metrics)"]
-    GW --> OVR["internal/override (字节剪接 + JSONPath)"]
-    GW --> TR["internal/translator (cpa-translator)"]
-    GW --> AUD["internal/audio (Verbatim 锁定引擎)"]
-    GW --> FIL["internal/files (暂存转发 + GCS 回收)"]
-    GW --> LIV["internal/live (双代际 WSS + WebRTC 看门狗)"]
-    GW --> WH["internal/wasmhost (wazero 沙箱 + 注册表)"]
-    GW --> SCH["internal/scheduler (被动 429 + 体系隔离)"]
-    GW --> AFF["internal/affinity (分片 LRU + SQLite/PG)"]
-    GW --> LED["internal/ledger (固定押金 + SQLite/PG + Redis Lua)"]
-    SCH --> UP["internal/upstream (AI Studio + Vertex + SOCKS5/HTTP 代理)"]
+    CLI["cmd/gemmux<br/>无头零 CGO 入口"] --> SRV["pkg/server<br/>可嵌入服务端"]
+    WLS["desktop/<br/>隔离式 Wails v2"] --> SRV
+    SRV --> ADM["internal/admin<br/>/api/admin/v1 + WebUI"]
+    SRV --> GW["internal/gateway<br/>HTTP Mux + Fast-Path"]
+    SRV --> TEL["internal/telemetry<br/>OTLP + Prometheus"]
+
+    subgraph DP["数据面与媒体引擎"]
+        direction TB
+        AUD["internal/audio<br/>Verbatim 锁定"]
+        FIL["internal/files<br/>暂存转发 + GCS"]
+        LIV["internal/live<br/>双代际 WSS<br/>+ WebRTC"]
+        AUD ~~~ FIL ~~~ LIV
+    end
+
+    subgraph PR["插件与调度路由"]
+        direction TB
+        OVR["internal/override<br/>字节剪接<br/>+ JSONPath"]
+        TR["internal/translator<br/>cpa-translator"]
+        WH["internal/wasmhost<br/>wazero + 注册表"]
+        SCH["internal/scheduler<br/>被动 429<br/>+ 体系隔离"]
+        OVR ~~~ TR ~~~ WH ~~~ SCH
+    end
+
+    subgraph SG["状态与治理平面"]
+        direction TB
+        AFF["internal/affinity<br/>分片 LRU<br/>+ SQLite/PG"]
+        LED["internal/ledger<br/>押金 + SQLite/PG<br/>+ Redis Lua"]
+        AFF ~~~ LED
+    end
+
+    GW --> DP
+    GW --> PR
+    GW --> SG
+    SCH --> UP["internal/upstream<br/>AI Studio + Vertex + 代理"]
 ```
 
 ## 不可妥协的架构铁律
