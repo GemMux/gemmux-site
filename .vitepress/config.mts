@@ -408,6 +408,13 @@ export default withMermaid(
             message: "Released under the Apache-2.0 License.",
             copyright: copyrightHtml,
           },
+          notFound: {
+            code: "404",
+            title: "Page Not Found",
+            quote: "The page you requested could not be found.",
+            linkText: "English Docs Home",
+            linkLabel: "Go to English Docs Home",
+          },
         },
       },
       zh: {
@@ -460,6 +467,13 @@ export default withMermaid(
           },
           lastUpdated: {
             text: "最后更新于",
+          },
+          notFound: {
+            code: "404",
+            title: "页面未找到",
+            quote: "未找到你访问的页面。",
+            linkText: "简体中文文档首页",
+            linkLabel: "前往简体中文文档首页",
           },
         },
       },

@@ -1,6 +1,7 @@
 import { useRoute, type Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme";
-import { nextTick, onMounted, watch } from "vue";
+import { h, nextTick, onMounted, watch } from "vue";
+import NotFound from "./NotFound.vue";
 import "./custom.css";
 
 function syncCopyrightYear() {
@@ -15,6 +16,11 @@ function syncCopyrightYear() {
 
 export default {
   extends: DefaultTheme,
+  Layout() {
+    return h(DefaultTheme.Layout, null, {
+      "not-found": () => h(NotFound),
+    });
+  },
   setup() {
     const route = useRoute();
     onMounted(syncCopyrightYear);
