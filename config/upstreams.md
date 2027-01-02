@@ -16,7 +16,7 @@ Google Cloud renamed **Vertex AI** (briefly *Gemini Enterprise Agent Platform*) 
 A common cost-saving setup uses three priority tiers:
 1. **`priority: 0`** — Free Google AI Studio keys (`tier: "free"`). Consumed first at `$0`.
 2. **`priority: 1`** — Paid Google AI Studio keys (`tier: "paid"`). Takes over automatically when Free keys hit `429`.
-3. **`priority: 2`** — Vertex AI Enterprise project. Serves as high-quota production fallback or EU/US data-residency backend.
+3. **`priority: 2`** — Google Cloud Gemini platform (Vertex AI) Enterprise project. Serves as high-quota production fallback or EU/US data-residency backend.
 
 ## Google AI Studio Channels
 
@@ -48,7 +48,7 @@ upstreams:
 
 - **`project_id`**: A logical identifier per Google Cloud project behind your AI Studio key. Give keys from **different** Google projects different `project_id` values so GemMux accurately pins stateful tasks (Deep Research, Interactions, Context Caches) to the exact project that created them.
 - **`tier`**: Set `"free"` for free-tier keys (`$0` settled cost in the ledger) or `"paid"` for billing-enabled keys.
-- **`allow_unlisted_models`**: Defaults to `false`. Setting `true` lets you test newly launched Google models on Day-0 through this AI Studio channel without adding them to `models:` first. Requests admitted this way **never** spill over to Vertex AI channels.
+- **`allow_unlisted_models`**: Defaults to `false`. Setting `true` lets you test newly launched Google models on Day-0 through this AI Studio channel without adding them to `models:` first. Requests admitted this way **never** spill over to Google Cloud Gemini platform (Vertex AI) channels.
 
 ## Google Cloud Gemini platform Channels (formerly Vertex AI)
 
@@ -81,12 +81,12 @@ upstreams:
         max_bg_concurrency: 3
 ```
 
-### Regional & Model Rules on Vertex AI
+### Regional & Model Rules on Google Cloud Gemini platform (Vertex AI)
 
 - **Automatic Regional Switching**: Models that require specific regions (such as `gemini-transcribe-1` and `gemini-decision-2`) automatically route to the matching regional host (`us` or `eu`, including `aiplatform.{us|eu}.rep.googleapis.com` for `/v1beta/decisions`).
-- **AI Studio-Only Models**: Models that Google only serves on AI Studio—such as `gemini-decision-1`—are automatically kept off Vertex AI channels so requests never fail with Vertex `404` errors.
-- **Multi-Region GCS Buckets**: When uploading large files via `/upload/v1beta/files` for Vertex models, GemMux picks the matching bucket from `gcs_buckets` (falling back to `gcs_bucket`). At startup, GemMux checks each bucket for a 2-day Lifecycle Delete rule on `gemmux-tmp/` and displays a ready-to-run `gcloud` command in the Web Console if missing.
-- **No Custom `base_url` on Vertex**: Vertex channels always target official Google Cloud `googleapis.com` endpoints. Use `proxy_url` if your server requires a proxy to reach Google Cloud.
+- **AI Studio-Only Models**: Models that Google only serves on AI Studio—such as `gemini-decision-1`—are automatically kept off Google Cloud Gemini platform (Vertex AI) channels so requests never fail with `404` errors.
+- **Multi-Region GCS Buckets**: When uploading large files via `/upload/v1beta/files` for Google Cloud Gemini platform (Vertex AI) models, GemMux picks the matching bucket from `gcs_buckets` (falling back to `gcs_bucket`). At startup, GemMux checks each bucket for a 2-day Lifecycle Delete rule on `gemmux-tmp/` and displays a ready-to-run `gcloud` command in the Web Console (**Live & Files**) if missing.
+- **No Custom `base_url` on Google Cloud Gemini platform (Vertex AI)**: Channels under `upstreams.vertex` always target official Google Cloud `googleapis.com` endpoints. Use `proxy_url` if your server requires a proxy to reach Google Cloud.
 
 ## Explicit Model Allowlist & Aliases
 
@@ -153,7 +153,7 @@ models:
     enabled: true
 ```
 
-You can also discover live models directly from your Google accounts in the Web Console under **Models → Fetch from Upstream**.
+You can also discover live models directly from your Google accounts in the [Web Console](/management/web-console) under **Upstreams → Fetch Live Models**.
 
 ## Pinning a Token to a Specific Channel
 

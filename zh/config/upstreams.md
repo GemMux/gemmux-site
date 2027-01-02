@@ -15,7 +15,7 @@ Google Cloud 已将原 **Vertex AI**（过渡期曾称 *Gemini Enterprise Agent 
 
 1. **`priority: 0`** — AI Studio 免费 Key 池（`tier: "free"`）：优先消耗免费额度，记账 `$0`。
 2. **`priority: 1`** — AI Studio 付费 Key 池（`tier: "paid"`）：免费 Key 触发 `429` 时无缝接管。
-3. **`priority: 2`** — Vertex AI 企业项目：高配额生产兜底，或满足美/欧数据驻留要求。
+3. **`priority: 2`** — Google Cloud Gemini 平台（原 Vertex AI）企业项目：高配额生产兜底，或满足美/欧数据驻留要求。
 
 ## Google AI Studio 渠道
 
@@ -47,7 +47,7 @@ upstreams:
 
 - **`project_id`**：标识该 Key 所属的 Google Cloud 项目。**不同项目下的 Key 请务必填写不同的 `project_id`**，这样 GemMux 才能准确地将 Deep Research、Interactions 与上下文缓存锁定回创建它们的原项目，避免跨项目轮询 404。
 - **`tier`**：免费 Key 填 `"free"`（账本记为 `$0`），绑卡付费 Key 填 `"paid"`。
-- **`allow_unlisted_models`**：默认 `false`。设为 `true` 后，你可以在 Google 发布全新模型的当天直接通过该 AI Studio 渠道尝鲜调用，无需先手动加白名单；同时 GemMux 会严格保证这类未登记模型**绝不会**溢流到 Vertex AI 渠道产生意外云费用。
+- **`allow_unlisted_models`**：默认 `false`。设为 `true` 后，你可以在 Google 发布全新模型的当天直接通过该 AI Studio 渠道尝鲜调用，无需先手动加白名单；同时 GemMux 会严格保证这类未登记模型**绝不会**溢流到 Google Cloud Gemini 平台（原 Vertex AI）渠道产生意外云费用。
 
 ## Google Cloud Gemini 平台渠道（原 Vertex AI）
 
@@ -80,12 +80,12 @@ upstreams:
         max_bg_concurrency: 3
 ```
 
-### Vertex AI 专属路由行为
+### Google Cloud Gemini 平台（原 Vertex AI）专属路由行为
 
 - **自动区域切换**：对有区域要求的模型（如 `gemini-transcribe-1`、`gemini-decision-2`），GemMux 会自动切换至对应的官方区域节点（包括 `/v1beta/decisions` 专用的 `aiplatform.{us|eu}.rep.googleapis.com`）。
-- **AI Studio 独占模型保护**：像 `gemini-decision-1` 这类 Google 仅在 AI Studio 提供的模型会自动避开 Vertex AI 渠道，防止无谓的 Vertex 404 报错。
-- **多区域 GCS 暂存桶**：在 Vertex AI 上使用大文件上传（`/upload/v1beta/files`）时，GemMux 会按模型所属区域自动选取 `gcs_buckets` 中对应的存储桶（缺失时回退到 `gcs_bucket`）。启动时自动巡检 `gemmux-tmp/` 2 天自动删除生命周期规则，如有缺失会在 Web 控制台直接给出可一键复制的 `gcloud` 修复命令。
-- **官方主机约束**：Vertex 渠道始终直连官方 `googleapis.com` 域名，不支持自定义 `base_url`；受限网络请使用 `proxy_url`。
+- **AI Studio 独占模型保护**：像 `gemini-decision-1` 这类 Google 仅在 AI Studio 提供的模型会自动避开 Google Cloud Gemini 平台（原 Vertex AI）渠道，防止无谓的 404 报错。
+- **多区域 GCS 暂存桶**：在 Google Cloud Gemini 平台（原 Vertex AI）上使用大文件上传（`/upload/v1beta/files`）时，GemMux 会按模型所属区域自动选取 `gcs_buckets` 中对应的存储桶（缺失时回退到 `gcs_bucket`）。启动时自动巡检 `gemmux-tmp/` 2 天自动删除生命周期规则，如有缺失会在 Web 控制台（**Live & Files**）直接给出可一键复制的 `gcloud` 修复命令。
+- **官方主机约束**：`upstreams.vertex` 渠道始终直连官方 `googleapis.com` 域名，不支持自定义 `base_url`；受限网络请使用 `proxy_url`。
 
 ## 显式模型白名单与协议别名
 
@@ -152,7 +152,7 @@ models:
     enabled: true
 ```
 
-你也可以直接在 Web 控制台的 **Models → Fetch from Upstream** 一键拉取当前 Google 账号下可用的最新模型列表。
+你也可以直接在 [Web 控制台](/zh/management/web-console) 的 **Upstreams → Fetch Live Models** 一键拉取当前 Google 账号下可用的最新模型列表。
 
 ## 为单个令牌锁定指定渠道
 

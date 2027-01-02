@@ -23,7 +23,7 @@ server:
 | 字段 | 默认值 | 说明 |
 | :--- | :--- | :--- |
 | `listen` | `":8080"` | HTTP/WebSocket 监听地址。若前面挂有 Nginx / Caddy / Cloudflare Tunnel，建议绑定 `127.0.0.1:8080`。 |
-| `admin_secret` | `"gemmux-change-me"` | Web 控制台与管理接口登录密钥。**部署到服务器前请务必修改为强密码。** |
+| `admin_secret` | `"gemmux-change-me"` | [Web 控制台](/zh/management/web-console) 与管理接口登录密钥。保持默认值 `gemmux-change-me` 时，首次登录会触发阻塞式强制轮换弹窗（要求 `>= 8` 位并原子写入 `config.yaml`）。 |
 | `sqlite_path` | `"./data/gemmux.db"` | 本地数据库文件路径，用于保存消费账本、预算统计与 55 天会话粘性。 |
 | `request_max_bytes` | `104857600`（`100 MiB`） | 常规对话与生成接口的最大请求体限制。 |
 | `decisions_max_bytes` | `115343360`（`110 MiB`） | 专门为 `/v1beta/decisions` 批量文档评估开放的独立大容量上限。 |
@@ -93,7 +93,7 @@ proxy_url: "socks5h://127.0.0.1:1080"
 ```
 
 - **AI Studio 渠道**：同时支持 `proxy_url` 与自定义反代域名 `base_url`。
-- **Vertex AI 渠道**：始终请求官方 `googleapis.com` 区域域名，并将推理请求、OAuth2 换票、GCS 文件上传与 Live WebSocket 统一经由该渠道的 `proxy_url` 转发。
+- **Google Cloud Gemini 平台（原 Vertex AI）渠道**：始终请求官方 `googleapis.com` 区域域名，并将推理请求、OAuth2 换票、GCS 文件上传与 Live WebSocket 统一经由该渠道的 `proxy_url` 转发。
 - 当渠道配置了 `proxy_url` 时，GemMux 会自动以 HTTP `422` 拦截无法穿代理的 WebRTC UDP 直连接口，引导客户端平稳切换至代理友好的 WebSocket 实时通道。
 
 ## 热重载机制

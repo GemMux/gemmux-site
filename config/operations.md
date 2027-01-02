@@ -62,8 +62,8 @@ storage:
 
 Tables are created automatically on first boot—no manual migration tool required.
 
-## Managing Local Disk & Vertex GCS Storage
+## Managing Local Disk & Google Cloud Gemini platform (Vertex AI) GCS Storage
 
 - Local temporary files under `files.temp_dir` are capped by `files.max_local_bytes` (default `20 GiB`). Once usage reaches 85%, GemMux automatically evicts the oldest local copies that have already been uploaded upstream.
-- Active files staged to Vertex GCS are capped by `files.gcs_max_active_bytes` (default `50 GiB`) and actively deleted after `files.retention_hours` (`48` hours).
-- Check storage usage and any missing GCS Lifecycle rules anytime in the Web Console under **Files & Live**.
+- Active files staged to Google Cloud Storage (GCS) for Google Cloud Gemini platform (Vertex AI) are capped by `files.gcs_max_active_bytes` (default `50 GiB`) and actively deleted after `files.retention_hours` (`48` hours).
+- Check storage usage and any missing GCS Lifecycle rules anytime in the [Web Console](/management/web-console) under **Live & Files**.

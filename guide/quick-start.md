@@ -11,7 +11,7 @@ Choose the installation method that best fits your machine or server. Every meth
 
 ### 1. Create a starter configuration
 
-Download [`config.example.yaml`](https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml) as `config.yaml`, then add at least one Google AI Studio API key (or Vertex AI Service Account):
+Download [`config.example.yaml`](https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml) as `config.yaml`, then add at least one Google AI Studio API key (or Google Cloud Gemini platform (Vertex AI) Service Account):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml -o config.yaml
@@ -95,8 +95,8 @@ cp config.example.yaml config.yaml
 
 ## First-Run Checklist
 
-1. **Open the Web Console**: Visit `http://127.0.0.1:8080/` and sign in with `server.admin_secret` (default: `gemmux-change-me` — change this immediately on shared servers).
-2. **Add an Upstream Key**: Go to **Channels** (or edit `config.yaml`) and enter a Google AI Studio key or Vertex AI credentials.
+1. **Open the Web Console & Rotate the Default Secret**: Visit `http://127.0.0.1:8080/` and sign in with `server.admin_secret` (default: `gemmux-change-me`). Signing in with `gemmux-change-me` triggers a mandatory first-login rotation modal requiring a new secret of at least 8 characters, which atomically updates `config.yaml` and refreshes your session. See the [Web Console Guide](/management/web-console) for details.
+2. **Add an Upstream Key**: Go to **Upstreams** in the [Web Console](/management/web-console) (or edit `config.yaml`) and enter a Google AI Studio key or Google Cloud Gemini platform (Vertex AI) credentials.
 3. **Verify a Client**: Run a quick smoke test with Google's official [`gemini-api` CLI](/clients/gemini-api-cli):
 
 ```bash
@@ -107,5 +107,6 @@ gemini-api generate --model gemini-4-neon "Say hello from GemMux."
 ## Next Steps
 
 - Review all core settings in [Basic Configuration](/config/basic)
-- Configure Free-to-Paid failover and Vertex AI in [Upstream Providers & Models](/config/upstreams)
+- Configure Free-to-Paid failover and Google Cloud Gemini platform (Vertex AI) in [Upstream Providers & Models](/config/upstreams)
+- Learn Console v2 workflows in the [Web Console Guide](/management/web-console)
 - Connect your tools in [Client Setup](/clients/gemini-api-cli)

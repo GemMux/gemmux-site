@@ -62,8 +62,8 @@ storage:
 
 首次启动会自动初始化所需数据表，无需手工执行迁移脚本。
 
-## 本地磁盘与 Vertex GCS 容量治理
+## 本地磁盘与 Google Cloud Gemini 平台（原 Vertex AI）GCS 容量治理
 
 - 本地临时目录受 `files.max_local_bytes`（默认 `20 GiB`）保护；当占用达到 85% 时，自动优先淘汰“已经同步到云端”的最久未访问本地副本。
-- 推送到 Vertex GCS 的临时对象受 `files.gcs_max_active_bytes`（默认 `50 GiB`）约束，并在 `files.retention_hours`（`48` 小时）到期后主动删除。
-- 可随时在 Web 控制台 **Files & Live** 页面查看磁盘占用、GCS 占用与 Bucket 生命周期规则告警。
+- 推送到 Google Cloud Gemini 平台（原 Vertex AI）所用 Google Cloud Storage (GCS) 的临时对象受 `files.gcs_max_active_bytes`（默认 `50 GiB`）约束，并在 `files.retention_hours`（`48` 小时）到期后主动删除。
+- 可随时在 [Web 控制台](/zh/management/web-console) 的 **Live & Files** 页面查看磁盘占用、GCS 占用与 Bucket 生命周期规则告警。

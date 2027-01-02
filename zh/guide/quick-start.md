@@ -11,7 +11,7 @@ description: "通过 Docker Hub、GitHub Releases 预编译二进制或源码编
 
 ### 1. 准备初始配置文件
 
-下载示例配置 [`config.example.yaml`](https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml) 并保存为 `config.yaml`，填入至少一个 Google AI Studio API Key（或 Vertex AI 凭据）：
+下载示例配置 [`config.example.yaml`](https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml) 并保存为 `config.yaml`，填入至少一个 Google AI Studio API Key（或 Google Cloud Gemini 平台（原 Vertex AI）凭据）：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/GemMux/GemMux/main/config.example.yaml -o config.yaml
@@ -94,8 +94,8 @@ cp config.example.yaml config.yaml
 
 ## 首次启动检查清单
 
-1. **登录 Web 控制台**：浏览器打开 `http://127.0.0.1:8080/`，使用 `config.yaml` 中的 `server.admin_secret` 登录（默认 `gemmux-change-me`，公网/团队部署请务必立即修改）。
-2. **添加上游凭据**：在控制台 **Channels** 页面（或直接编辑 `config.yaml`）填入你的 AI Studio API Key 或 Vertex AI Service Account。
+1. **登录 Web 控制台并轮换默认密钥**：浏览器打开 `http://127.0.0.1:8080/`，使用 `config.yaml` 中的 `server.admin_secret` 登录（默认 `gemmux-change-me`）。使用默认密钥登录时会触发强制轮换弹窗，要求设置至少 8 位的新管理密钥，提交后会自动原子更新 `config.yaml` 并刷新当前会话。详见 [Web 控制台指南](/zh/management/web-console)。
+2. **添加上游凭据**：在 [Web 控制台](/zh/management/web-console) 的 **Upstreams** 页面（或直接编辑 `config.yaml`）填入你的 AI Studio API Key 或 Google Cloud Gemini 平台（原 Vertex AI）Service Account。
 3. **验证客户端连通性**：用 Google 官方 [`gemini-api` CLI](/zh/clients/gemini-api-cli) 做一次快速测试：
 
 ```bash
@@ -106,5 +106,6 @@ gemini-api generate --model gemini-4-neon "你好，请确认 GemMux 连通正�
 ## 下一步
 
 - 熟悉核心参数与代理配置：[基础配置](/zh/config/basic)
-- 配置免费/付费分级池与 Vertex AI：[上游渠道与模型](/zh/config/upstreams)
+- 配置免费/付费分级池与 Google Cloud Gemini 平台（原 Vertex AI）：[上游渠道与模型](/zh/config/upstreams)
+- 了解 Console v2 日常运维操作：[Web 控制台指南](/zh/management/web-console)
 - 按工具接入你的开发环境：[客户端接入](/zh/clients/gemini-api-cli)
