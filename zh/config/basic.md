@@ -23,10 +23,18 @@ server:
 | 字段 | 默认值 | 说明 |
 | :--- | :--- | :--- |
 | `listen` | `":8080"` | HTTP/WebSocket 监听地址。若前面挂有 Nginx / Caddy / Cloudflare Tunnel，建议绑定 `127.0.0.1:8080`。 |
-| `admin_secret` | `"gemmux-change-me"` | [Web 控制台](/zh/management/web-console) 与管理接口登录密钥。保持默认值 `gemmux-change-me` 时，首次登录会触发阻塞式强制轮换弹窗（要求 `>= 8` 位并原子写入 `config.yaml`）。 |
+| `admin_secret` | `"gemmux-change-me"` | [Web 控制台](/zh/management/web-console) 与管理接口登录密钥。保持默认值 `gemmux-change-me` 时，首次登录会触发阻塞式强制轮换弹窗（要求 `>= 8` 位并原子写入 `config.yaml`）。若留空，配置校验（`Validate()`）会直接拒绝，且 `/api/admin/v1/*` 会故障关闭并返回 HTTP `401`。 |
 | `sqlite_path` | `"./data/gemmux.db"` | 本地数据库文件路径，用于保存消费账本、预算统计与 55 天会话粘性。 |
 | `request_max_bytes` | `104857600`（`100 MiB`） | 常规对话与生成接口的最大请求体限制。 |
 | `decisions_max_bytes` | `115343360`（`110 MiB`） | 专门为 `/v1beta/decisions` 批量文档评估开放的独立大容量上限。 |
+
+::: info 管理接口安全加固（`401` / `403` / `429`）
+- **故障关闭鉴权（`401`）**：`/api/admin/v1/*` 对缺失、错误或为空的 `server.admin_secret` 一律返回 HTTP `401`。
+- **跨站 CSRF 防护（`403`）**：带有 `Origin` 请求头的写操作（`POST`、`PUT`、`PATCH`、`DELETE`）仅放行同源请求与 Wails 桌面端 WebView（`wails://` / `wails.localhost`），其余跨站来源返回 HTTP `403`。
+- **防爆破限流（`429`）**：同一 IP 在 1 分钟内连续 `20` 次管理鉴权失败后，返回 HTTP `429` 与 `Retry-After: 60`。
+
+更多控制面与网关安全边界细节，请参考[安全边界、押金账本与插件开发](../reference/security-and-plugins.md)。
+:::
 
 ## 密钥引用（`${ENV_VAR}` 与 `file://`） {#secret-references}
 
@@ -57,6 +65,9 @@ upstreams:
 在浏览器控制台修改模型开关、预算或令牌后保存时，GemMux 会在保留原有 YAML 注释的前提下原地更新，**绝不会**把 `${ENV_VAR}` 或 `file://` 覆盖成展开后的明文密钥。
 :::
 
+- **`file://` 密钥文件限制**：`file://` 读取上限为 **`64 KiB`**（`64 << 10` 字节），且仅接受普通文件；目录或超大文件会被拒绝展开。
+- **AI Studio `base_url` 限制**：AI Studio 的 `base_url` 属于非密钥 URL 字段，仅支持 `${ENV_VAR}` 环境变量展开（`ResolveEnvOnly`），不支持 `file://`。
+
 ## 下游访问令牌（Client Tokens）
 
 你可以为每位开发者、CLI 工具或业务服务签发独立的 `gm-sk-*` 令牌：
@@ -81,7 +92,7 @@ tokens:
 ```
 
 ::: warning 为保全 95% 前缀缓存，请尽量保持 `overrides` 为空
-调用原生 Gemini 接口时，保持 `overrides` 为空可让请求原样透传，最大化命中 Gemini 4 隐式前缀缓存。仅在确有业务需求修改请求体时再配置 `overrides`。
+调用原生 Gemini 接口时，保持 `overrides` 为空可让请求原样透传，最大化命中 Gemini 4 隐式前缀缓存。仅在确有业务需求修改请求体时再配置 `overrides`。若应用 `overrides` 失败，GemMux 会**故障关闭**并返回 HTTP `400`，不会将未改写的原始载荷转发至上游。
 :::
 
 ## 网络代理配置（受限网络环境）
@@ -92,8 +103,9 @@ tokens:
 proxy_url: "socks5h://127.0.0.1:1080"
 ```
 
-- **AI Studio 渠道**：同时支持 `proxy_url` 与自定义反代域名 `base_url`。
+- **AI Studio 渠道**：同时支持 `proxy_url` 与自定义反代域名 `base_url`（`base_url` 仅展开 `${ENV_VAR}`，不支持 `file://`）。
 - **Google Cloud Gemini 平台（原 Vertex AI）渠道**：始终请求官方 `googleapis.com` 区域域名，并将推理请求、OAuth2 换票、GCS 文件上传与 Live WebSocket 统一经由该渠道的 `proxy_url` 转发。
+- **禁用上游自动重定向**：所有上游 HTTP 客户端池均禁用自动跟随重定向（`CheckRedirect` 返回 `http.ErrUseLastResponse`），防止 `Authorization` 或 `x-goog-api-key` 凭据泄露至非预期跳转目标。
 - 当渠道配置了 `proxy_url` 时，GemMux 会自动以 HTTP `422` 拦截无法穿代理的 WebRTC UDP 直连接口，引导客户端平稳切换至代理友好的 WebSocket 实时通道。
 
 ## 热重载机制

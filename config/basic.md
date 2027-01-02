@@ -23,10 +23,18 @@ server:
 | Field | Default | What It Controls |
 | :--- | :--- | :--- |
 | `listen` | `":8080"` | Host and port GemMux listens on. Bind to `127.0.0.1:8080` if placing behind Nginx/Caddy/Cloudflare Tunnel. |
-| `admin_secret` | `"gemmux-change-me"` | Password for the [Web Console](/management/web-console) and Admin API. Leaving the default `gemmux-change-me` triggers a blocking first-login rotation modal (`>= 8` characters, atomically written to `config.yaml`). |
+| `admin_secret` | `"gemmux-change-me"` | Password for the [Web Console](/management/web-console) and Admin API. Leaving the default `gemmux-change-me` triggers a blocking first-login rotation modal (`>= 8` characters, atomically written to `config.yaml`). Setting an empty value fails config validation (`Validate()`) and fails closed with HTTP `401` on `/api/admin/v1/*`. |
 | `sqlite_path` | `"./data/gemmux.db"` | Local database path storing usage history, budgets, and 55-day session routing. |
 | `request_max_bytes` | `104857600` (`100 MiB`) | Maximum JSON request size for standard chat/generation endpoints. |
 | `decisions_max_bytes` | `115343360` (`110 MiB`) | Independent larger payload ceiling specifically for `/v1beta/decisions` bulk document ranking. |
+
+::: info Admin API Hardening (`401` / `403` / `429`)
+- **Fail-Closed Auth (`401`)**: `/api/admin/v1/*` rejects missing, invalid, or empty `server.admin_secret` values with HTTP `401`.
+- **Cross-Origin CSRF Protection (`403`)**: Mutating admin requests (`POST`, `PUT`, `PATCH`, `DELETE`) with an `Origin` header are restricted to same-origin requests or the Wails desktop WebView (`wails://` / `wails.localhost`); other origins receive HTTP `403`.
+- **Brute-Force Rate Limit (`429`)**: After `20` failed admin authentication attempts per IP within 1 minute, GemMux returns HTTP `429` with `Retry-After: 60`.
+
+See [Security, Deposits & Plugins](../reference/security-and-plugins.md) for the full control-plane and gateway security model.
+:::
 
 ## Secret References (`${ENV_VAR}` and `file://`) {#secret-references}
 
@@ -57,6 +65,9 @@ upstreams:
 When you edit models, budgets, or tokens inside the Web Console, GemMux updates `config.yaml` in place without stripping your YAML comments or overwriting `${ENV_VAR}` / `file://` placeholders with expanded plaintext secrets.
 :::
 
+- **`file://` Secret Limits**: Secret file reads are capped at **`64 KiB`** (`64 << 10` bytes) and accept regular files only; directories and oversized files are rejected (left unresolved).
+- **AI Studio `base_url` Restriction**: Non-secret URL fields such as AI Studio `base_url` expand `${ENV_VAR}` placeholders only (`ResolveEnvOnly`) and do **not** read `file://` paths.
+
 ## Downstream Client Tokens
 
 Issue separate API keys (`gm-sk-*`) for each developer, CI pipeline, or application:
@@ -81,7 +92,7 @@ tokens:
 ```
 
 ::: warning Keep `overrides` Empty for Maximum Prefix Caching
-On native Gemini endpoints, leaving `overrides` empty allows requests to flow through unmodified so Gemini 4's 95% implicit prefix cache stays warm. Only configure `force_set` / `default_set` / `strip_paths` when you deliberately need to alter client payloads.
+On native Gemini endpoints, leaving `overrides` empty allows requests to flow through unmodified so Gemini 4's 95% implicit prefix cache stays warm. Only configure `force_set` / `default_set` / `strip_paths` when you deliberately need to alter client payloads. If applying `overrides` fails on a request, GemMux **fails closed** with HTTP `400` rather than forwarding an unpatched payload.
 :::
 
 ## Proxy Settings (Restricted Networks)
@@ -92,8 +103,9 @@ Each upstream channel can declare its own outbound `proxy_url` (`socks5://`, `so
 proxy_url: "socks5h://127.0.0.1:1080"
 ```
 
-- **AI Studio channels** support **both** `proxy_url` and a custom `base_url` (for example, your own reverse proxy domain).
+- **AI Studio channels** support **both** `proxy_url` and a custom `base_url` (for example, your own reverse proxy domain). `base_url` expands `${ENV_VAR}` only (not `file://`).
 - **Google Cloud Gemini platform (Vertex AI) channels** always talk to official `googleapis.com` regional hosts and tunnel all API calls, OAuth2 token refreshes, GCS file uploads, and Live WebSockets through `proxy_url`.
+- **Disabled Upstream Redirects**: All pooled upstream HTTP clients disable automatic redirect following (`CheckRedirect` returns `http.ErrUseLastResponse`) so upstream credentials (`Authorization`, `x-goog-api-key`) are never leaked to unintended redirect targets.
 - When a channel uses `proxy_url`, WebRTC direct UDP endpoints (`:webrtc` / `auth_tokens`) are automatically blocked with HTTP `422` so clients fall back cleanly to proxied WebSocket mode (`WSS /v1beta/interactions/live`).
 
 ## Hot Reload Behavior

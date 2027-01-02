@@ -5,7 +5,15 @@ description: "详述零解析 Fast-Path 字节剪接、OpenAI 智能双模、Ant
 
 # 协议路由与零解析 Fast-Path
 
-每个入站请求都会依次经过下游令牌鉴权、显式（或 AI Studio Day-0 未登记）模型解析以及固定并发押金准入，再分派至五条专用执行管线之一。
+每个入站请求都会依次经过路由前路径安全校验（`hasUnsafePath`）、下游令牌鉴权、显式（或 AI Studio Day-0 未登记）模型解析以及固定并发押金准入，再分派至五条专用执行管线之一。
+
+## 路由前与分发期安全校验
+
+- **路径穿越拦截（`400`）**：在路由或转发之前，`hasUnsafePath` 会同时检查 `r.URL.Path` 与 `r.URL.RawPath`，拦截 `.`、`..`、`\`、NUL（`\x00`）、`%2e`、`%2f` 与 `%5c`，直接返回 HTTP `400`。
+- **必填 `model` 字段校验（`400`）**：桥接 OpenAI 云端直通路由（`/v1/embeddings`、`/v1/images/*`）及原生正文模型路由（`/v1beta/decisions`、`cachedContents`、`batches`）要求显式提供顶层 `"model"` 字段，缺失时返回 HTTP `400`。
+- **`overrides` 故障关闭（`400`）**：配置了全局、渠道或令牌 `overrides` 时，若 `override.Apply` 执行报错，网关会立即返回 HTTP `400` 中止请求，而不会转发未改写的原始请求体。
+- **跨令牌有状态隔离（`404`）**：有状态子路由（`GET`/`DELETE`/`/cancel`）以及请求体引用（`previous_interaction_id`、`previous_response_id`、`cachedContent`）均会校验 `resource_affinity` 中的 `token_id` 所有权，跨令牌访问一律返回 HTTP `404`。
+- **禁用上游自动重定向**：所有上游 HTTP 客户端池均将 `CheckRedirect` 设为返回 `http.ErrUseLastResponse`，防止上游重定向泄露凭据。
 
 ## 零解析 Fast-Path 缓存保全机制
 
@@ -22,9 +30,9 @@ Gemini 4 的 **95% 隐式前缀缓存** 对前 `4,096+` Token 的 JSON 字节序
 | `POST /v1beta/models/{model}:generateContent` 与 `:streamGenerateContent` | **零解析 Fast-Path** | `files/gmux_*`、令牌 `overrides`、Vertex `role` 补全或改写型钩子 | `thoughtSignature` 体系隔离（严禁 `AI Studio <-> Vertex` 切换） |
 | `POST /v1beta/interactions` | **零解析 Fast-Path**（别名时字节剪接 `"model"`） | `files/gmux_*`、令牌 `overrides` 或改写型钩子 | `previous_interaction_id` 项目锁定 + `background: true` 同步落盘 DB |
 | `POST /v1beta/decisions` | **零解析 Fast-Path**（`decisions_max_bytes` 独立 110 MiB 上限） | 字节剪接 `"model"` / 虚拟文件 | `gemini-decision-1` 强锁 AI Studio；Vertex `gemini-decision-2` 自动映射 `aiplatform.{us\|eu}.rep.googleapis.com`；识别 `X-Vertex-AI-LLM-Shared-Request-Type: priority` 按 `1.8×` 计费 |
-| `GET/DELETE /v1beta/{interactions,cachedContents,batches,voices,agents,environments,fileSearchStores,operations,webhooks}/{id}` | **直连粘性回源** | `:cancel` 规范化为 `/cancel` | 强制查询 `resource_affinity`；`skipDeposit: true` |
+| `GET/DELETE /v1beta/{interactions,cachedContents,batches,voices,agents,environments,fileSearchStores,operations,webhooks}/{id}` | **直连粘性回源** | `:cancel` 规范化为 `/cancel` | 强制查询 `resource_affinity` 并校验 `token_id` 隔离（`404`）；`skipDeposit: true` |
 | `POST /v1/chat/completions` | **Google 官方云端直通**（`/v1beta/openai/chat/completions`） | `files/gmux_*`、原生 JSONPath 覆写、`SupportsOpenAICompat=false` 或改写型 WASM 插件 → `cpa-translator` | 响应别名回填 + 体系隔离 |
-| `POST /v1/embeddings`、`POST /v1/images/*` | **Google 官方云端直通**（`/v1beta/openai/*`） | 无 | 响应别名回填 |
+| `POST /v1/embeddings`、`POST /v1/images/*` | **Google 官方云端直通**（`/v1beta/openai/*`） | 无 | 要求显式 `model`（缺失返回 `400`）+ 响应别名回填 |
 | `POST /v1/responses` | **本地 `cpa-translator`**（`Responses <-> Interactions/Gemini`） | 始终 | 通过 `SetExternalPreviousResponseResolver` 对接粘性存储 |
 | `POST /v1/messages` | **本地 `cpa-translator`**（`Anthropic <-> Gemini`） | 始终 | `thoughtSignature` 体系隔离 + 别名回填 |
 | `POST /v1/audio/transcriptions` 与 `/translations` | **Verbatim 锁定引擎**（`gemini-transcribe-1`） | 始终（`> 14 MiB` 自动走 Files 桥接） | 严格锁定 `mode: verbatim`、`diarization_mode: "none"`，丢弃 `prompt`/`temperature` |
