@@ -46,8 +46,9 @@ const enUserGuideSidebar: DefaultTheme.SidebarItem[] = [
   {
     text: "Management & Help",
     items: [
+      { text: "Web Console", link: "/management/web-console" },
       {
-        text: "Web Console, Desktop & Plugins",
+        text: "Desktop, CLI & Plugins",
         link: "/management/webui-and-plugins",
       },
       { text: "Troubleshooting & FAQ", link: "/management/faq" },
@@ -112,8 +113,9 @@ const zhUserGuideSidebar: DefaultTheme.SidebarItem[] = [
   {
     text: "管理与帮助",
     items: [
+      { text: "Web 控制台", link: "/zh/management/web-console" },
       {
-        text: "控制台、桌面端与插件",
+        text: "桌面端、CLI 与插件",
         link: "/zh/management/webui-and-plugins",
       },
       { text: "常见问题与排错", link: "/zh/management/faq" },

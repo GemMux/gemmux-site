@@ -1,6 +1,6 @@
 ---
 title: "常见问题与排错"
-description: "快速排查常见 HTTP 状态码、代理与 WebRTC 报错、gemini-api 凭据优先级以及 Vertex AI 路由规则。"
+description: "快速排查常见 HTTP 状态码、代理与 WebRTC 报错、gemini-api 凭据优先级以及 Google Cloud Gemini 平台（原 Vertex AI）路由规则。"
 ---
 
 # 常见问题与排错
@@ -14,8 +14,8 @@ description: "快速排查常见 HTTP 状态码、代理与 WebRTC 报错、gemi
 
 ### HTTP `404 Not Found`（明明是合法的 Google 模型）
 
-- **模型尚未加入白名单**：为防误调高价模型，GemMux 默认只放行 `models:` 中启用的模型。请在 `config.yaml` 或 Web 控制台 **Models** 页面启用该模型。
-- **想抢先测试 Day-0 新模型**：可在 **AI Studio** 渠道设置 `allow_unlisted_models: true`。为防云账单意外暴涨，Vertex AI 渠道始终保持严格白名单，不接受未登记模型。
+- **模型尚未加入白名单**：为防误调高价模型，GemMux 默认只放行 `models:` 中启用的模型。请在 `config.yaml` 或 [Web 控制台](/zh/management/web-console) 的 **Models & Pricing** 页面启用该模型。
+- **想抢先测试 Day-0 新模型**：可在 **AI Studio** 渠道设置 `allow_unlisted_models: true`。为防云账单意外暴涨，Google Cloud Gemini 平台（原 Vertex AI）渠道始终保持严格白名单，不接受未登记模型。
 - **轮询后台任务或有状态 ID 报 404**：如果创建任务后清空了 `./data/gemmux.db`，GemMux 将无法找回该任务归属的 Google 项目。请妥善持久化数据目录（集群部署请使用 PostgreSQL）。
 
 ### HTTP `413 Request Entity Too Large`
@@ -32,8 +32,8 @@ description: "快速排查常见 HTTP 状态码、代理与 WebRTC 报错、gemi
 ### HTTP `429 Too Many Requests`
 
 根据返回文案区分两种原因：
-1. **触发 GemMux 预算或并发上限**：当前渠道或令牌达到了 `daily_usd`、`monthly_usd`、`max_concurrency` 或 `max_bg_concurrency`。打开 Web 控制台 **Dashboard** 查看实时消费与在途押金，或适当调高阈值。
-2. **所有可用 Google Key 正在冷却**：每分钟限流（RPM）会在 `15–120 秒` 内自动恢复；每日配额耗尽（RPD）会在美国太平洋午夜（`America/Los_Angeles`）自动恢复。建议在更低优先级（如 `priority: 1` 或 `2`）添加付费 AI Studio 或 Vertex AI 渠道兜底。
+1. **触发 GemMux 预算或并发上限**：当前渠道或令牌达到了 `daily_usd`、`monthly_usd`、`max_concurrency` 或 `max_bg_concurrency`。打开 [Web 控制台](/zh/management/web-console) 的 **Overview** 页面查看实时消费与在途押金，或适当调高阈值。
+2. **所有可用 Google Key 正在冷却**：每分钟限流（RPM）会在 `15–120 秒` 内自动恢复；每日配额耗尽（RPD）会在美国太平洋午夜（`America/Los_Angeles`）自动恢复。建议在更低优先级（如 `priority: 1` 或 `2`）添加付费 AI Studio 或 Google Cloud Gemini 平台（原 Vertex AI）渠道兜底。
 
 ## 常见疑问
 

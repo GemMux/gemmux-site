@@ -61,4 +61,4 @@ GemMux 内置 2026 年 12 月 Google 官方多档基准定价（并可选通过 
 无需手写复杂的 RPM / RPD 限流表，一切全自动运转：
 - 当某把 Google Key 返回每分钟限流（RPM `429`）时，仅该 Key 进入短时指数退避（`15s → 30s → 60s → 120s`），GemMux 会在返回首字节前透明重试同池其他健康 Key 或下一优先级渠道。
 - 当 Google 明确返回每日配额耗尽（RPD）时，该 Key 自动休眠至 **美国太平洋午夜（`America/Los_Angeles`）**，与 Google AI Studio 官方每日刷新时刻完全对齐。
-- 在 Web 控制台 **Dashboard** 即可实时查看每把 Key 的健康状态与冷却倒计时。
+- 在 [Web 控制台](/zh/management/web-console) 的 **Overview** 页面即可实时查看每把 Key 的健康状态、冷却倒计时，并支持一键重置恢复。

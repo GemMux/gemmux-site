@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting & FAQ"
-description: "Quick solutions for the most common HTTP error codes, proxy issues, gemini-api auth precedence, and Vertex AI routing behaviors."
+description: "Quick solutions for the most common HTTP error codes, proxy issues, gemini-api auth precedence, and Google Cloud Gemini platform (Vertex AI) routing behaviors."
 ---
 
 # Troubleshooting & FAQ
@@ -14,8 +14,8 @@ description: "Quick solutions for the most common HTTP error codes, proxy issues
 
 ### HTTP `404 Not Found` on a Valid Google Model
 
-- **Model not enabled in allowlist**: GemMux blocks unlisted models by default to prevent accidental spend. Add the model under `models:` in `config.yaml` (or enable it in the Web Console under **Models**).
-- **Testing brand-new Day-0 models**: Set `allow_unlisted_models: true` on an **AI Studio** channel. Note that Vertex AI channels intentionally remain strictly allowlisted to prevent accidental cloud billing.
+- **Model not enabled in allowlist**: GemMux blocks unlisted models by default to prevent accidental spend. Add the model under `models:` in `config.yaml` (or enable it in the [Web Console](/management/web-console) under **Models & Pricing**).
+- **Testing brand-new Day-0 models**: Set `allow_unlisted_models: true` on an **AI Studio** channel. Note that Google Cloud Gemini platform (Vertex AI) channels intentionally remain strictly allowlisted to prevent accidental cloud billing.
 - **Polling a stateful ID (`interactions/{id}`, `batches/{id}`)**: If GemMux's SQLite database was wiped between creating and polling a background job, GemMux cannot look up which Google project owns that ID. Always persist `./data/gemmux.db` (or use PostgreSQL in clustered deployments).
 
 ### HTTP `413 Request Entity Too Large`
@@ -32,8 +32,8 @@ description: "Quick solutions for the most common HTTP error codes, proxy issues
 ### HTTP `429 Too Many Requests`
 
 Check the response message to distinguish between two causes:
-1. **GemMux Budget or Concurrency Cap**: Your channel or token reached `daily_usd`, `monthly_usd`, `max_concurrency`, or `max_bg_concurrency`. Check live spend and held deposits on the Web Console **Dashboard** (or raise limits in `config.yaml`).
-2. **All Upstream Keys Cooling Down**: Every eligible Google key returned `429`. RPM-limited keys recover automatically within `15–120s`; RPD-exhausted keys wait until Pacific Midnight (`America/Los_Angeles`). Add a paid AI Studio or Vertex AI channel at a lower priority (`priority: 1` or `2`) for seamless fallback.
+1. **GemMux Budget or Concurrency Cap**: Your channel or token reached `daily_usd`, `monthly_usd`, `max_concurrency`, or `max_bg_concurrency`. Check live spend and held deposits on the [Web Console](/management/web-console) **Overview** page (or raise limits in `config.yaml`).
+2. **All Upstream Keys Cooling Down**: Every eligible Google key returned `429`. RPM-limited keys recover automatically within `15–120s`; RPD-exhausted keys wait until Pacific Midnight (`America/Los_Angeles`). Add a paid AI Studio or Google Cloud Gemini platform (Vertex AI) channel at a lower priority (`priority: 1` or `2`) for seamless fallback.
 
 ## Frequently Asked Questions
 

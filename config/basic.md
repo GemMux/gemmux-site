@@ -23,7 +23,7 @@ server:
 | Field | Default | What It Controls |
 | :--- | :--- | :--- |
 | `listen` | `":8080"` | Host and port GemMux listens on. Bind to `127.0.0.1:8080` if placing behind Nginx/Caddy/Cloudflare Tunnel. |
-| `admin_secret` | `"gemmux-change-me"` | Password for the Web Console and Admin API. **Always change this before exposing GemMux on a network.** |
+| `admin_secret` | `"gemmux-change-me"` | Password for the [Web Console](/management/web-console) and Admin API. Leaving the default `gemmux-change-me` triggers a blocking first-login rotation modal (`>= 8` characters, atomically written to `config.yaml`). |
 | `sqlite_path` | `"./data/gemmux.db"` | Local database path storing usage history, budgets, and 55-day session routing. |
 | `request_max_bytes` | `104857600` (`100 MiB`) | Maximum JSON request size for standard chat/generation endpoints. |
 | `decisions_max_bytes` | `115343360` (`110 MiB`) | Independent larger payload ceiling specifically for `/v1beta/decisions` bulk document ranking. |
@@ -93,7 +93,7 @@ proxy_url: "socks5h://127.0.0.1:1080"
 ```
 
 - **AI Studio channels** support **both** `proxy_url` and a custom `base_url` (for example, your own reverse proxy domain).
-- **Vertex AI channels** always talk to official `googleapis.com` regional hosts and tunnel all API calls, OAuth2 token refreshes, GCS file uploads, and Live WebSockets through `proxy_url`.
+- **Google Cloud Gemini platform (Vertex AI) channels** always talk to official `googleapis.com` regional hosts and tunnel all API calls, OAuth2 token refreshes, GCS file uploads, and Live WebSockets through `proxy_url`.
 - When a channel uses `proxy_url`, WebRTC direct UDP endpoints (`:webrtc` / `auth_tokens`) are automatically blocked with HTTP `422` so clients fall back cleanly to proxied WebSocket mode (`WSS /v1beta/interactions/live`).
 
 ## Hot Reload Behavior

@@ -1,24 +1,17 @@
 ---
-title: "Web Console, Desktop & Plugins"
-description: "Manage channels, budgets, active Live sessions, 1-click CLI setup, and community WASM plugins from the built-in browser dashboard or desktop app."
+title: "Desktop, CLI & Plugins"
+description: "Configure local developer CLIs in one click, run the optional GemMux Desktop tray app, and install sandboxed community WASM plugins without restarting."
 ---
 
-# Web Console, Desktop & Plugins
+# Desktop, CLI & Plugins
 
-Every GemMux binary includes a built-in browser console served at `http://127.0.0.1:8080/` (no separate frontend server needed). Sign in with `server.admin_secret` from your `config.yaml`.
-
-## What You Can Do in the Web Console
-
-- **Dashboard**: View today's and this month's spend across every channel and token, live active concurrency deposits, prefix-cache savings, and real-time `429` cooldown status for every API key.
-- **Channels & Models**: Add or toggle AI Studio / Vertex AI channels, test upstream connectivity, click **Fetch from Upstream** to discover live Google models, and enable/disable models or aliases without editing YAML by hand.
-- **Tokens & Budgets**: Mint scoped `gm-sk-*` tokens with custom model allowlists, optional `pinned_upstream`, daily/monthly USD caps, and webhook alerts.
-- **Usage Logs**: Inspect recent settled requests with exact input, cached, output, thinking, and video token breakdowns and settled USD.
-- **Files & Live**: Monitor local staging disk usage, active Vertex GCS staging bytes, GCS Lifecycle warnings (with copyable `gcloud` fix commands), and active Live WebSocket sessions.
-- **Config YAML Editor**: Edit raw `config.yaml` directly in the browser with schema validation and instant hot reload.
+::: tip Looking for the Built-In Web Console Guide?
+All **Console v2** workflows—including mandatory first-login rotation of `gemmux-change-me`, all seven views across three sidebar groups, Scope Budgets filtering, live upstream probes, Request Inspector, and raw `config.yaml` diffing—now live in the dedicated **[Web Console Guide](/management/web-console)**.
+:::
 
 ## 1-Click Local CLI Setup
 
-Open **Plugins & CLI** in the Web Console to detect local developer tools on your workstation:
+Open **Plugins & CLI** in the [Web Console](/management/web-console) to detect local developer tools on your workstation:
 - **Google `gemini-api` CLI** (`~/.config/gemini-api/config.yaml`)
 - **Claude Code** (`~/.claude/settings.json`)
 - **Codex CLI** (`~/.codex/config.toml`)

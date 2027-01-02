@@ -5,7 +5,7 @@ description: "Prevent bill shock with daily/monthly USD limits, concurrency caps
 
 # Budgets, Quotas & Alerts
 
-GemMux protects your Google AI Studio and Vertex AI spend at **both** the upstream channel level and the individual client token level. If either scope reaches its cap, new paid requests are immediately blocked with HTTP `429`.
+GemMux protects your Google AI Studio and Google Cloud Gemini platform (Vertex AI) spend at **both** the upstream channel level and the individual client token level. If either scope reaches its cap, new paid requests are immediately blocked with HTTP `429`.
 
 ## Configuring Budgets & Concurrency Caps
 
@@ -61,4 +61,4 @@ GemMux sends one deduplicated alert per scope and threshold (`50%`, `80%`, `100%
 You do **not** need to configure RPM or RPD quota tables by hand:
 - When a Google API key returns HTTP `429` due to per-minute limits (RPM), GemMux puts only that key in short exponential cooldown (`15s → 30s → 60s → 120s`) and transparently retries on another healthy key or lower-priority channel before sending the first byte to your client.
 - When Google signals a daily quota exhaustion (RPD), GemMux parks that key until **Pacific Midnight (`America/Los_Angeles`)**, matching Google AI Studio's official daily reset window.
-- Monitor real-time key health and cooldown countdowns on the Web Console **Dashboard**.
+- Monitor real-time key health, cooldown countdowns, and inline key recovery on the [Web Console](/management/web-console) **Overview** page.

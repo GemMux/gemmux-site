@@ -1,24 +1,17 @@
 ---
-title: "控制台、桌面端与插件"
-description: "通过嵌入式 Web 控制台或桌面托盘应用管理渠道、预算、实时会话、一键 CLI 配置与社区 WASM 插件。"
+title: "桌面端、CLI 与插件"
+description: "一键配置本机开发 CLI 工具、使用可选 GemMux Desktop 桌面托盘应用，以及免重启热加载社区沙箱 WASM 插件。"
 ---
 
-# 控制台、桌面端与插件
+# 桌面端、CLI 与插件
 
-每个 GemMux 可执行文件都已内置完整的浏览器控制台，启动后直接访问 `http://127.0.0.1:8080/` 即可使用（无需额外部署前端），使用 `config.yaml` 中的 `server.admin_secret` 登录。
-
-## Web 控制台主要功能
-
-- **Dashboard（概览）**：实时查看各渠道与各令牌的日/月消费、当前冻结的并发押金、前缀缓存节省比例，以及每把 Key 的 `429` 冷却倒计时。
-- **Channels & Models（渠道与模型）**：新增或启停 AI Studio / Vertex AI 渠道，一键 **Fetch from Upstream** 拉取当前账号可用模型列表，并勾选启用或配置跨协议别名。
-- **Tokens & Budgets（令牌与预算）**：签发或吊销下游 `gm-sk-*` 令牌，设置允许模型范围、可选渠道锁定（`pinned_upstream`）、预算上限与告警 Webhook。
-- **Usage Logs（消费明细）**：按请求查看输入、缓存命中、输出、思维链、视频输出 Token 明细与结算美元金额。
-- **Files & Live（文件与实时会话）**：监控本地暂存磁盘占用、Vertex GCS 占用、缺失 2 天生命周期规则的 Bucket 提醒（附可复制 `gcloud` 命令）以及在线 Live 会话。
-- **Config YAML 编辑器**：在线编辑并校验 `config.yaml`，保存即热重载且不丢失注释与密钥占位符。
+::: tip 寻找内置 Web 控制台完整操作指南？
+全部 **Console v2** 操作说明——包括首次登录强制轮换默认密钥 `gemmux-change-me`、三大导航分组与七大视图、Scope Budgets 点击筛选、上游草稿实时探活、Request Inspector 与 `config.yaml` 差异编辑——现已独立至 **[Web 控制台指南](/zh/management/web-console)**。
+:::
 
 ## 一键配置本机 CLI 工具
 
-进入控制台 **Plugins & CLI** 页面，GemMux 可自动检测本机安装的常用开发工具：
+进入 [Web 控制台](/zh/management/web-console) 的 **Plugins & CLI** 页面，GemMux 可自动检测本机安装的常用开发工具：
 - **Google `gemini-api` CLI**（`~/.config/gemini-api/config.yaml`）
 - **Claude Code**（`~/.claude/settings.json`）
 - **Codex CLI**（`~/.codex/config.toml`）
