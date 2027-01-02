@@ -45,9 +45,11 @@ upstreams:
 
 ### 关键选项说明
 
+- **`base_url`**：可选的自定义入口或反向代理地址。仅支持 `${ENV_VAR}` 环境变量展开（`ResolveEnvOnly`），不支持 `file://` 文件引用。
 - **`project_id`**：标识该 Key 所属的 Google Cloud 项目。**不同项目下的 Key 请务必填写不同的 `project_id`**，这样 GemMux 才能准确地将 Deep Research、Interactions 与上下文缓存锁定回创建它们的原项目，避免跨项目轮询 404。
 - **`tier`**：免费 Key 填 `"free"`（账本记为 `$0`），绑卡付费 Key 填 `"paid"`。
 - **`allow_unlisted_models`**：默认 `false`。设为 `true` 后，你可以在 Google 发布全新模型的当天直接通过该 AI Studio 渠道尝鲜调用，无需先手动加白名单；同时 GemMux 会严格保证这类未登记模型**绝不会**溢流到 Google Cloud Gemini 平台（原 Vertex AI）渠道产生意外云费用。
+- **禁用上游自动重定向**：所有上游 HTTP 客户端池均禁用自动重定向（`CheckRedirect` 返回 `http.ErrUseLastResponse`），防止上游 API Key 或 OAuth2 令牌泄露至重定向目标主机。
 
 ## Google Cloud Gemini 平台渠道（原 Vertex AI）
 
@@ -156,7 +158,7 @@ models:
 
 ## 为单个令牌锁定指定渠道
 
-若某个业务服务必须固定走特定上游（例如仅允许走欧盟区 Vertex 项目，或只走某个独立付费池），可在该令牌上设置 `pinned_upstream`：
+若某个业务服务必须固定走特定上游（例如仅允许走欧盟区 Google Cloud Gemini 平台（原 Vertex AI）项目，或只走某个独立付费池），可在该令牌上设置 `pinned_upstream`。GemMux 会在常规网关推理、Audio（`/v1/audio/*`）与 Live WebSocket 全链路统一强制执行 `pinned_upstream`：
 
 ```yaml
 tokens:
@@ -166,3 +168,5 @@ tokens:
     enabled: true
     pinned_upstream: "vertex-eu"
 ```
+
+关于多租户 `token_id` 隔离、密钥限制与代理加固详情，请参阅[安全边界、押金账本与插件开发](../reference/security-and-plugins.md)。

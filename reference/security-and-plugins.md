@@ -7,9 +7,21 @@ description: "Defense-in-depth auth, fixed-tier deposit circuit breaker, Track A
 
 ## Control Plane & Secret Hygiene
 
-- **Constant-Time Admin Auth**: `/api/admin/v1/*` verifies `server.admin_secret` via `crypto/subtle.ConstantTimeCompare` (`Authorization: Bearer` or `X-Admin-Secret`).
+- **Fail-Closed Constant-Time Admin Auth (`401`)**: `Validate()` rejects an empty `server.admin_secret` at config load/save time, and `/api/admin/v1/*` fails closed with HTTP `401` if `admin_secret` is empty, missing, or invalid. Secrets are compared via `crypto/subtle.ConstantTimeCompare` (`Authorization: Bearer` or `X-Admin-Secret`).
+- **Same-Origin & Wails WebView CSRF Protection (`403`)**: Mutating admin methods (`POST`, `PUT`, `PATCH`, `DELETE`) carrying an `Origin` header are accepted only from same-origin hosts or the Wails desktop WebView (`wails://` / `wails.localhost`); cross-origin mutations are rejected with HTTP `403`.
+- **Per-IP Auth Brute-Force Rate Limit (`429`)**: `/api/admin/v1/*` tracks failed authentication attempts per client IP; after **`20` failures within 1 minute**, subsequent requests receive HTTP `429` with `Retry-After: 60`.
 - **Scoped Downstream Tokens**: Every `gm-sk-*` token carries independent `allowed_models`, optional `pinned_upstream`, `budget`, and `overrides`.
-- **AST-Preserving Secret References (`internal/config/secret_ast.go`)**: `${ENV_VAR}` and `file://` values are resolved into an in-memory runtime copy while disk saves merge changed nodes into the original `yaml.Node` AST, preserving comments and secret placeholders and suppressing `fsnotify` self-write reloads via SHA-256 content hashing.
+- **AST-Preserving Secret References & Bounds (`internal/config/secret_ast.go`)**: `${ENV_VAR}` and `file://` values are resolved into an in-memory runtime copy while disk saves merge changed nodes into the original `yaml.Node` AST, preserving comments and secret placeholders and suppressing `fsnotify` self-write reloads via SHA-256 content hashing. `file://` reads are capped at **`64 KiB`** (`64 << 10` bytes) and accept regular files only (directories and oversized files are rejected). AI Studio `base_url` is resolved with `ResolveEnvOnly` (`${ENV_VAR}` only; `file://` is disallowed).
+
+## Multi-Tenant `token_id` Isolation & Gateway Hardening
+
+- **Stateful Resource Ownership (`404`)**: `resource_affinity` records the owning `token_id` for every tracked resource. Cross-token access to stateful subroutes (`GET`/`DELETE`/`/cancel`), stateful body references (`previous_interaction_id`, `previous_response_id`, `cachedContent`), or WebRTC `auth_tokens` returns HTTP `404`.
+- **Token-Scoped Files & Pinning**: Resumable upload sessions, SHA-256 deduplication, file metadata/deletions (`DeleteFileForToken`), and lazy upstream resolution (`ResolveForTokenCandidateWithModel`) are strictly scoped to `token_id`. Client token `pinned_upstream` is enforced uniformly across gateway inference, Audio (`/v1/audio/*`), and Live WebSocket flows.
+- **Live Lease & Token Validation (`403` / `401`)**: WebRTC `:webrtc` signaling verifies that the ephemeral `auth_token` is bound to the target `interaction_id` (`403` on mismatch) and that the owning client token remains active (`401` if invalid, expired, or revoked/disabled).
+- **Gateway Request Hardening (`400`)**: Before routing, `hasUnsafePath` rejects path traversal and encoded dot-segments (`.`, `..`, `\`, NUL, `%2e`, `%2f`, `%5c`) with HTTP `400`. Bridged/body-model routes require an explicit `model` field (`400` when missing), and `override.Apply` fails closed with HTTP `400` on override errors rather than forwarding unpatched payloads.
+- **Disabled Upstream Redirects**: All pooled upstream HTTP clients (`internal/upstream/proxy`) set `CheckRedirect` to return `http.ErrUseLastResponse`, preventing upstream redirects from leaking `Authorization` or `x-goog-api-key` headers.
+
+For operator configuration examples, see [Basic Configuration](../config/basic.md) and [Upstream Providers & Models](../config/upstreams.md).
 
 ## Fixed-Tier Concurrency Deposit Gate (`internal/ledger`)
 

@@ -46,9 +46,11 @@ upstreams:
 
 ### Important AI Studio Options
 
+- **`base_url`**: Optional custom endpoint or reverse proxy URL. Expands `${ENV_VAR}` placeholders only (`ResolveEnvOnly`); `file://` references are intentionally disallowed on `base_url`.
 - **`project_id`**: A logical identifier per Google Cloud project behind your AI Studio key. Give keys from **different** Google projects different `project_id` values so GemMux accurately pins stateful tasks (Deep Research, Interactions, Context Caches) to the exact project that created them.
 - **`tier`**: Set `"free"` for free-tier keys (`$0` settled cost in the ledger) or `"paid"` for billing-enabled keys.
 - **`allow_unlisted_models`**: Defaults to `false`. Setting `true` lets you test newly launched Google models on Day-0 through this AI Studio channel without adding them to `models:` first. Requests admitted this way **never** spill over to Google Cloud Gemini platform (Vertex AI) channels.
+- **No Automatic Redirects**: All pooled upstream HTTP clients disable automatic redirect following (`CheckRedirect` returns `http.ErrUseLastResponse`) so upstream API keys and OAuth2 bearer tokens are never forwarded to redirect targets.
 
 ## Google Cloud Gemini platform Channels (formerly Vertex AI)
 
@@ -157,7 +159,7 @@ You can also discover live models directly from your Google accounts in the [Web
 
 ## Pinning a Token to a Specific Channel
 
-If a team or project must stay strictly on one upstream (for example, an EU Vertex project for compliance or a dedicated paid AI Studio pool), set `pinned_upstream` on that client token:
+If a team or project must stay strictly on one upstream (for example, an EU Google Cloud Gemini platform (Vertex AI) project for compliance or a dedicated paid AI Studio pool), set `pinned_upstream` on that client token. GemMux enforces `pinned_upstream` consistently across standard gateway inference, Audio (`/v1/audio/*`), and Live WebSocket flows:
 
 ```yaml
 tokens:
@@ -167,3 +169,5 @@ tokens:
     enabled: true
     pinned_upstream: "vertex-eu"
 ```
+
+For multi-tenant `token_id` isolation, secret limits, and upstream proxy hardening details, see [Security, Deposits & Plugins](../reference/security-and-plugins.md).
